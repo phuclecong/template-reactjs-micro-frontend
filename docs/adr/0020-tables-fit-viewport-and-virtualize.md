@@ -114,7 +114,7 @@ rendering concern inside the fitted body, not a paging strategy.
 
 - ADR-0011 is superseded. Its rationale was correct for a document-scrolling
   page; it is not correct for a viewport-fitted table body.
-- `@tanstack/react-virtual` moves from `apps/web` to `packages/shared-lib`,
+- `@tanstack/react-virtual` moves from `apps/host` to `packages/shared-lib`,
   which is where `TableGrid` imports it. Route byte budgets are re-measured;
   if `/tasks` exceeds its explicit ceiling, that is a documented target
   renegotiation with the before/after measurement, never a silent ratchet

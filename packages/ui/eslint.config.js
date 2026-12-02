@@ -6,8 +6,8 @@ export default [
   {
     rules: {
       // The design system must stay domain-agnostic (spec: "Hard rule:
-      // packages/ui never imports from apps/web"): nothing in `packages/ui`
-      // may import from the `apps/web` app.
+      // packages/ui never imports from apps/host"): nothing in `packages/ui`
+      // may import from the `apps/host` app.
       "no-restricted-imports": [
         "error",
         {
@@ -15,7 +15,7 @@ export default [
             {
               group: ["@/*", "@/**", "apps/*", "apps/**", "**/apps/**"],
               message:
-                "packages/ui must not import from apps/web — keep the design system domain-agnostic.",
+                "packages/ui must not import from apps/host — keep the design system domain-agnostic.",
             },
           ],
         },

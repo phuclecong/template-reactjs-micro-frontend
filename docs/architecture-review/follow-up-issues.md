@@ -57,7 +57,7 @@ Sub-issues carry the per-item scope and acceptance criteria.
 
 **Body:**
 
-`apps/web/src/features/users/components/users-filter-bar.tsx:45` calls `t("tasks.filters.clear")`, but the `tasks` namespace defines only `filters.clearAll` (`apps/web/src/utils/translations/en.ts:102`). i18next has no fallback strings configured, so the button renders `tasks.filters.clear` in both locales.
+`apps/host/src/features/users/components/users-filter-bar.tsx:45` calls `t("tasks.filters.clear")`, but the `tasks` namespace defines only `filters.clearAll` (`apps/host/src/utils/translations/en.ts:102`). i18next has no fallback strings configured, so the button renders `tasks.filters.clear` in both locales.
 
 ### Fix
 
@@ -65,8 +65,8 @@ Use the existing `common.clear` key (`en.ts:10`, `vi.ts:9`), which is already us
 
 ### Acceptance
 
-- Add a regression test in `apps/web/test/users-filter-bar.test.tsx` asserting the clear button renders `Clear` (en) and `Xóa` (vi), not the key.
-- `pnpm --filter web test` green.
+- Add a regression test in `apps/host/test/users-filter-bar.test.tsx` asserting the clear button renders `Clear` (en) and `Xóa` (vi), not the key.
+- `pnpm --filter host test` green.
 
 This is standalone; it does not wait for the typed-locale work.
 
@@ -90,8 +90,8 @@ Review candidate 1, reduced to the verified duplication.
 
 The duplicated half is `CrudFilter[]` ↔ filter-bar values:
 
-- `apps/web/src/features/roles/utils/filters.ts` (`roleFiltersFromCrud`, `roleFiltersToCrud`, `clearRoleFilter`, `readLeafFilter`, `readStatusFilter`, `toLocalDateOnly`)
-- `apps/web/src/features/tasks/utils/filters.ts` (`taskFiltersFromCrud`, `taskFiltersToCrud`, `clearTaskFilter`, `readLeafFilter`, `readMultiFilter`, `toLocalDateOnly`)
+- `apps/host/src/features/roles/utils/filters.ts` (`roleFiltersFromCrud`, `roleFiltersToCrud`, `clearRoleFilter`, `readLeafFilter`, `readStatusFilter`, `toLocalDateOnly`)
+- `apps/host/src/features/tasks/utils/filters.ts` (`taskFiltersFromCrud`, `taskFiltersToCrud`, `clearTaskFilter`, `readLeafFilter`, `readMultiFilter`, `toLocalDateOnly`)
 - Both filter bars' hand-built chips
 
 Verification found 91 byte-identical helper lines plus ~56 parallel operator/date blocks, and the date/operator semantics encoded twice: once in the URL adapter and once per feature.
@@ -120,7 +120,7 @@ Calendar-validate (`dateOnlyToLocalDate`), not the `isDateOnly` regex. An invali
 ### Acceptance
 
 - Behaviour-parity tests first: text `contains`, enum `in`/`eq`, multi-value order, date `gte`/`lte` start/end of day, clear semantics, `assignee` → `assigneeId`, invalid dates → no bound.
-- Existing `packages/shared-lib/test/url-table-state.test.ts`, `apps/web/test/roles-url-state.test.ts`, `apps/web/test/task-filters.test.ts`, and `apps/web/test/tasks-filter-bar.test.tsx` stay green.
+- Existing `packages/shared-lib/test/url-table-state.test.ts`, `apps/host/test/roles-url-state.test.ts`, `apps/host/test/task-filters.test.ts`, and `apps/host/test/tasks-filter-bar.test.tsx` stay green.
 - Roles' overflow-date case is covered by a test that would have thrown before.
 - No shared-lib dependency on i18n.
 
@@ -139,7 +139,7 @@ Review candidate 3, minimal scope.
 
 ### Scope
 
-- `apps/web/src/features/users/components/users-table.tsx`: replace `useList` + `useTableState` + `DataTable` with `useTable` + `createTableUrlAdapter`.
+- `apps/host/src/features/users/components/users-table.tsx`: replace `useList` + `useTableState` + `DataTable` with `useTable` + `createTableUrlAdapter`.
 - Keep the Users filter bar's scalar contract (`searchValue`, `roleId`, `onClear`); translate inside the table. Do not rewrite it to `CrudFilter[]` and do not add chips/clear-all.
 - Delete `packages/shared-lib/src/hooks/use-table-state.ts` and `packages/shared-lib/src/components/data-table.tsx` (and their barrel exports) after the last consumer moves.
 - Gain the Roles/Tasks loading/error/empty trio, including inline retry and `EmptyList`.
@@ -147,12 +147,12 @@ Review candidate 3, minimal scope.
 ### Behaviour to preserve
 
 - URL keys `q`, `roleId`, `sort`, `order`, `page`, `pageSize`; server-side pagination; existing member read-only behaviour.
-- `apps/web/e2e/users.spec.ts` stays green (or is updated only for intentional differences).
+- `apps/host/e2e/users.spec.ts` stays green (or is updated only for intentional differences).
 
 ### Tests
 
-- Retarget or delete `apps/web/test/table-loading-skeleton.test.tsx` (it renders `DataTable` directly).
-- Keep `apps/web/test/users-filter-bar.test.tsx` green; it pins the scalar contract.
+- Retarget or delete `apps/host/test/table-loading-skeleton.test.tsx` (it renders `DataTable` directly).
+- Keep `apps/host/test/users-filter-bar.test.tsx` green; it pins the scalar contract.
 - Add coverage for the Users error + retry path, which does not exist today.
 
 ### Out of scope
@@ -178,14 +178,14 @@ Review candidate 7. The API and the client encode the same role policy six times
 - `packages/api/src/data-handlers.ts:537-554` (`systemRoleIds`, `isAdministrator`, `isSystemRole`, …)
 - `packages/api/src/service.ts:119` (registration default `rol_member`)
 - `packages/api/src/collections.ts:78,88,103,111` (seeds)
-- `apps/web/src/features/roles/utils/index.ts:2,5-7` (`SYSTEM_ROLE_IDS`, `isSystemRole`)
-- `apps/web/src/providers/access-control-provider.ts:16`
-- `apps/web/src/features/tasks/hooks/use-task-rows.ts:48`
-- `apps/web/src/features/users/components/users-table.tsx:104`
+- `apps/host/src/features/roles/utils/index.ts:2,5-7` (`SYSTEM_ROLE_IDS`, `isSystemRole`)
+- `apps/host/src/providers/access-control-provider.ts:16`
+- `apps/host/src/features/tasks/hooks/use-task-rows.ts:48`
+- `apps/host/src/features/users/components/users-table.tsx:104`
 
 ### Home
 
-Browser-safe export from `packages/api` (e.g. `@workspace/api/policy`, or an addition to the existing `schemas` entry). Both `web` and `shared-lib` already depend on `api`; `shared-lib` would create a cycle and `ui` is a design-system boundary.
+Browser-safe export from `packages/api` (e.g. `@workspace/api/policy`, or an addition to the existing `schemas` entry). Both `host` and `shared-lib` already depend on `api`; `shared-lib` would create a cycle and `ui` is a design-system boundary.
 
 ### Surface
 
@@ -228,7 +228,7 @@ Review candidate 6, type gate only.
 
 ### Scope
 
-- Add an i18next `CustomTypeOptions` augmentation (e.g. `apps/web/src/types/i18next.d.ts`) with `defaultNS: "translation"` and `resources.translation` derived from `apps/web/src/utils/translations/en.ts`.
+- Add an i18next `CustomTypeOptions` augmentation (e.g. `apps/host/src/types/i18next.d.ts`) with `defaultNS: "translation"` and `resources.translation` derived from `apps/host/src/utils/translations/en.ts`.
 - Missing or renamed keys become typecheck errors.
 - Keep the client-side `Locale` resolution unchanged (ADR-0004).
 
@@ -257,8 +257,8 @@ Review candidate 5. The same rule is normalized in two packages and converted in
 - `packages/api/src/dates.ts` — `normalizeStoredDueDate`, `normalizeDueDateInstant`
 - `packages/ui/src/lib/date.ts` — `normalizeLegacyDateValue`, `toUtcInstant`, `localStartOfDayUtcInstant`, `localEndOfDayUtcInstant`
 - `packages/shared-lib/src/hooks/url-table-state.ts` — `toLocalDateOnly`, date-range bounds
-- `apps/web/src/features/tasks/utils/{filters,task-schema}.ts`
-- `apps/web/src/features/roles/utils/filters.ts` — same helpers for `createdAt`/`updatedAt`
+- `apps/host/src/features/tasks/utils/{filters,task-schema}.ts`
+- `apps/host/src/features/roles/utils/filters.ts` — same helpers for `createdAt`/`updatedAt`
 
 `packages/date-utils` (36 lines) currently exports only `isDateOnly` and `parseLocalDateOnly`, and both API and UI already depend on it.
 
@@ -285,7 +285,7 @@ Agreed rule (already applied to table filters): calendar-validate; invalid or ov
 
 ## 6. Deferred: shared table shell
 
-**Resolution (2026-11-21):** adopted in #82 / PR #86 once the third consumer existed and all five escape hatches were proven. `useTableShell` owns the URL seed/mirror, `useTable` wiring, server pagination, and page-scoped selection; `TableShellView` owns the loading/error/empty/grid/pagination states; `createSelectionColumn` owns the checkbox cells. `refineCore` and `reactTable` are returned untouched. Recorded in ADR-0015's #82 amendment; the escape-hatch proofs are in `apps/web/test/table-shell.test.tsx`.
+**Resolution (2026-11-21):** adopted in #82 / PR #86 once the third consumer existed and all five escape hatches were proven. `useTableShell` owns the URL seed/mirror, `useTable` wiring, server pagination, and page-scoped selection; `TableShellView` owns the loading/error/empty/grid/pagination states; `createSelectionColumn` owns the checkbox cells. `refineCore` and `reactTable` are returned untouched. Recorded in ADR-0015's #82 amendment; the escape-hatch proofs are in `apps/host/test/table-shell.test.tsx`.
 
 **Title:** deferred: shared table shell (review candidate 2)
 **Labels:** `needs-triage`
@@ -321,7 +321,7 @@ The parameterization points listed below landed as:
 - **Analytics payload** — `event` plus update-only `trackData(patch)`; Tasks supplies the changed `fields`.
 - **Delete presence and `isApplying`** — overloads make `bulkDelete` required with a `delete` config and `bulkDelete?: undefined` without one; `isApplying` ORs only the configured mutations.
 
-Tests: `apps/web/test/bulk-actions.test.tsx` (module), `apps/web/test/use-clear-intent.test.tsx` (sentinel), plus the feature pins in `roles-bulk-actions.test.tsx` and `tasks-bulk-actions.test.tsx`. Published for review as PR #94.
+Tests: `apps/host/test/bulk-actions.test.tsx` (module), `apps/host/test/use-clear-intent.test.tsx` (sentinel), plus the feature pins in `roles-bulk-actions.test.tsx` and `tasks-bulk-actions.test.tsx`. Published for review as PR #94.
 
 **Title:** deferred: shared bulk-action lifecycle (review candidate 4)
 **Labels:** `needs-triage`

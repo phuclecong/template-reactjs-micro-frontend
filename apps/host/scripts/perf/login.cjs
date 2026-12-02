@@ -37,7 +37,7 @@ const SESSION_KEY = "auth.session"
 // import the TypeScript policy module. The System Role ids come from the JSON
 // that `packages/api/src/policy.ts` itself reads, so there is one source of
 // truth. The remaining User fields duplicate the seeded admin in
-// `packages/api/src/collections.ts`; `apps/web/test/perf-login.test.ts` pins
+// `packages/api/src/collections.ts`; `apps/host/test/perf-login.test.ts` pins
 // the whole session against `signToken` and the seed, so drift fails CI.
 const {
   adminRoleId,

@@ -1,27 +1,27 @@
 # Deployment
 
-This repository is a Turborepo monorepo whose deployable unit is the `apps/web`
+This repository is a Turborepo monorepo whose deployable unit is the `apps/host`
 React (Vite) SPA (with `@workspace/ui`, `@workspace/api`,
 `@workspace/shared-lib`, and `@workspace/date-utils` as workspace packages).
 
 > **Status:** no production environment is provisioned in this repository, and
 > none is created by the tooling. This document describes how to deploy
-> `apps/web` to [Vercel](https://vercel.com) when a host is set up. CI (see
+> `apps/host` to [Vercel](https://vercel.com) when a host is set up. CI (see
 > [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs lint,
 > typecheck, unit tests, build, Storybook interaction tests, performance
 > budgets, and Playwright e2e on every PR, but does **not** deploy.
 
 ## Target
 
-Deploy only `apps/web` as a static SPA. Vite emits a `dist/` directory of
+Deploy only `apps/host` as a static SPA. Vite emits a `dist/` directory of
 static assets. Configure the project with:
 
-- **Root directory:** `apps/web`
-- **Build command:** `pnpm --filter web build` (runs `tsc -b && vite build`)
+- **Root directory:** `apps/host`
+- **Build command:** `pnpm --filter host build` (runs `tsc -b && vite build`)
 - **Output directory:** `dist`
 
 The app is a pure client-side SPA, so it needs a SPA fallback (every route →
-`index.html`). `apps/web/vercel.json` already sets this up:
+`index.html`). `apps/host/vercel.json` already sets this up:
 
 ```json
 {
@@ -40,7 +40,7 @@ The app is a pure client-side SPA, so it needs a SPA fallback (every route →
 ## Steps
 
 1. Import the repository into Vercel.
-2. Set **Root Directory** to `apps/web`.
+2. Set **Root Directory** to `apps/host`.
 3. (Optional) Add `VITE_API_URL` to point at a real backend; omit it to keep the
    in-browser mock.
 4. (Optional) Set `VITE_GOOGLE_CLIENT_ID` to enable real Google sign-in; see

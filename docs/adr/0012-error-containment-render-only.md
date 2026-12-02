@@ -2,7 +2,7 @@
 
 **Status**: accepted
 
-Render-time failures are contained by one dependency-free `ErrorBoundary` class in `apps/web/src/components`, not by `react-error-boundary`, and the boundary deliberately does not attempt to forward async or event-handler errors. React routes only render, lifecycle, and constructor errors to boundaries; a hook claiming to handle a promise rejection must either rethrow (which no boundary sees) or write the error into a boundary through context, which replaces the failed surface with a fallback where the app's notification provider already gives better feedback. The repo already ships a dependency-free chunk boundary, and the generic boundary needs only `children`, `fallback`, `onError`, and `onReset` — a library would add dependency and API surface without removing meaningful work.
+Render-time failures are contained by one dependency-free `ErrorBoundary` class in `apps/host/src/components`, not by `react-error-boundary`, and the boundary deliberately does not attempt to forward async or event-handler errors. React routes only render, lifecycle, and constructor errors to boundaries; a hook claiming to handle a promise rejection must either rethrow (which no boundary sees) or write the error into a boundary through context, which replaces the failed surface with a fallback where the app's notification provider already gives better feedback. The repo already ships a dependency-free chunk boundary, and the generic boundary needs only `children`, `fallback`, `onError`, and `onReset` — a library would add dependency and API surface without removing meaningful work.
 
 ## Considered Options
 

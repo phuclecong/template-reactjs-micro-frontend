@@ -2,7 +2,7 @@
 
 Reusable, framework-coupled modules that are not part of the design system.
 They know nothing about Tasks, Users, or the dashboard and must never import
-from `apps/web`. That does **not** make the whole package framework-neutral: the
+from `apps/host`. That does **not** make the whole package framework-neutral: the
 table shell is coupled to React Router. `useTableShell` owns `useSearchParams`,
 `useNavigate`, and `useLocation` to seed and mirror the flat URL state
 (ADR-0016), so it only works inside a React Router app. The URL/filter
@@ -34,9 +34,9 @@ app dependencies.
 ## The boundary rule
 
 `packages/shared-lib` must stay free of domain knowledge: it **must not import
-from `apps/web`**. This is enforced by `no-restricted-imports` in
+from `apps/host`**. This is enforced by `no-restricted-imports` in
 `packages/shared-lib/eslint.config.js`. Domain-specific code (Tasks, Users)
-lives in `apps/web`; presentational primitives live in `packages/ui`.
+lives in `apps/host`; presentational primitives live in `packages/ui`.
 
 ## Layout
 

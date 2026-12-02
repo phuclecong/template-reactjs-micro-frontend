@@ -52,7 +52,7 @@ jobs:
         run: pnpm build
 
       - name: Build both modes and verify no MSW chunk in real-backend build
-        run: pnpm --filter web verify:real-build
+        run: pnpm --filter host verify:real-build
 
       - name: Install Storybook test browser
         run: pnpm --filter @workspace/ui exec playwright install --with-deps chromium
@@ -85,7 +85,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Chromium
-        run: pnpm --filter web exec playwright install --with-deps chromium
+        run: pnpm --filter host exec playwright install --with-deps chromium
 
       - name: End-to-end tests
-        run: pnpm --filter web test:e2e
+        run: pnpm --filter host test:e2e
