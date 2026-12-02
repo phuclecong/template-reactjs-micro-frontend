@@ -1,0 +1,25 @@
+# Route-level microfrontends via Module Federation
+
+**Status**: accepted
+
+The application is composed at runtime from a Host and two independently deployed Remotes. `apps/host` owns the app shell, authentication, the route table, and every Refine provider; `apps/tasks` exposes `./DashboardPage` and `./TasksPage`; `apps/admin` exposes `./UsersPage` and `./RolesPage`. Remotes render inside the Host's provider tree, so React, React DOM, React Router, Refine core/router, TanStack Query, and i18next are shared singletons on both sides. Auth, Profile, and Settings pages stay in the Host. The Host ships design tokens and preflight once; each Remote ships only the Tailwind utilities its own sources use. Module Federation is delivered by `@module-federation/vite`, which supports the project's Vite 8/rolldown build.
+
+## Context
+
+Every route, provider, guard, and shell element currently lives in one Vite SPA, and `routeLoaders` is the single source of truth for lazy imports and intent prefetching. Moving features into Remotes buys independent deploys only if the Host remains the authority for identity, navigation, and cross-cutting context; anything else duplicates providers and fractures the shell. Refine v5 creates its own QueryClient and context stack, so a second `@refinedev/core` instance would break hooks in a production-only, load-order-dependent way. There is no official Refine-with-Module-Federation recipe, so the shared-singleton contract is load-bearing and must be proven by a spike before feature code moves.
+
+## Considered Options
+
+- **Vertical-slice Remotes** owning their own router and providers: rejected — duplicates auth, i18n, theme, and Refine context per Remote and puts the shell in each.
+- **Remote-contributed route manifests**: rejected — dynamic navigation and access control, weaker typing, and a new startup failure mode, against ADR-0014's flat static routes.
+- **One Remote per page**: rejected — more deployments without a new lesson; Profile and Settings are small and auth-coupled.
+- **Build-time composition only**: rejected — no independent deployability, which is the point of the split.
+
+## Consequences
+
+- `@workspace/remote-contract` is the compile-time source of truth for Remote names, Exposed modules, and prop shapes; CI builds each Remote and asserts its manifest exposes exactly the declared modules. A missing or renamed module fails CI, not a user's browser.
+- Context sharing depends on `singleton: true` for the shared libraries on both Host and every Remote, including `react-dom/` to cover `react-dom/client`. A missed singleton is a production-only failure class (duplicate QueryClient, empty context).
+- Remote routes stay lazy and intent-prefetchable; no Remote entry is fetched at startup.
+- Design tokens and preflight are a Host contract. A Remote cannot add a new token without a Host release, and each Remote's utilities must load before first paint.
+- Remote translations are owned by the Remote and registered into the Host's shared i18next instance; the Host never imports Remote translation files.
+- The Host ships no fallback copy of a Remote page.
