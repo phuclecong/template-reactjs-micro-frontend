@@ -1,6 +1,6 @@
 import { useBulkActions } from "@workspace/shared-lib/hooks"
 import type { components } from "@workspace/api/contract"
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import { apiUrl } from "@/utils/api-url"
 import { describeError } from "@/utils/http-error"
 

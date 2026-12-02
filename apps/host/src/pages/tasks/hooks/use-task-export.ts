@@ -8,7 +8,7 @@ import {
 } from "@refinedev/core"
 import type { TaskRecord } from "@workspace/api/schemas"
 
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import {
   TASK_EXPORT_UNPARSE_CONFIG,
   mapTaskToExportRow,

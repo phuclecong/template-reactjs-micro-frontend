@@ -2,14 +2,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const STORAGE_KEY = "observability.session"
+// The package shares one id per tab through a well-known global property so
+// independently bundled copies agree even when storage access throws.
+const GLOBAL_SESSION_KEY = Symbol.for("observability.analytics-session-id")
 
 async function loadSession() {
-  return import("@/observability")
+  return import("../src/index")
 }
 
 beforeEach(() => {
   vi.resetModules()
   sessionStorage.clear()
+  delete (globalThis as unknown as Record<symbol, unknown>)[GLOBAL_SESSION_KEY]
 })
 
 afterEach(() => {
@@ -45,6 +49,24 @@ describe("getAnalyticsSessionId", () => {
 
     expect(first).toBeTruthy()
     expect(getAnalyticsSessionId()).toBe(first)
+  })
+
+  it("shares one id across package copies through globalThis when storage throws", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("storage denied")
+    })
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage denied")
+    })
+
+    const first = (await loadSession()).getAnalyticsSessionId()
+
+    // A second independently bundled copy resolves its own module cache.
+    vi.resetModules()
+    const second = (await loadSession()).getAnalyticsSessionId()
+
+    expect(first).toBeTruthy()
+    expect(second).toBe(first)
   })
 
   it("never reads or writes auth.session", async () => {

@@ -6,7 +6,7 @@ import {
   useTaskBulkActions,
   type TaskBulkPatch,
 } from "@/pages/tasks/hooks/use-task-bulk-actions"
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import i18n from "@/utils/i18n"
 import {
   createBulkHarness,
@@ -14,7 +14,7 @@ import {
   type BulkResult,
 } from "./bulk-harness"
 
-vi.mock("@/observability", () => ({ track: vi.fn() }))
+vi.mock("@workspace/observability", () => ({ track: vi.fn() }))
 
 type SelectedTask = { id: string; title: string }
 

@@ -7,6 +7,9 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
+      "@workspace/observability": [
+        "../../packages/observability/src/index.ts"
+      ],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   }

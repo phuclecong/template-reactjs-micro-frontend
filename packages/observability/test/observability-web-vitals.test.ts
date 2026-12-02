@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { installWebVitals, setSink } from "@/observability"
-import type { Entry } from "@/observability"
+import { installWebVitals, setSink } from "../src/index"
+import type { Entry } from "../src/index"
 
 type MetricCallback = (metric: {
   value: number
