@@ -6,7 +6,8 @@ export default [
   {
     rules: {
       // Shared modules must stay app-agnostic (mirroring the design system's
-      // hard rule): nothing in `packages/shared-lib` may import from `apps/host`.
+      // hard rule): nothing in `packages/shared-lib` may import app source
+      // (`apps/host`, `apps/tasks`, `apps/admin`).
       "no-restricted-imports": [
         "error",
         {
@@ -14,7 +15,7 @@ export default [
             {
               group: ["@/*", "@/**", "apps/*", "apps/**", "**/apps/**"],
               message:
-                "packages/shared-lib must not import from apps/host — keep shared modules app-agnostic.",
+                "packages/shared-lib must not import app source (apps/host, apps/tasks, apps/admin) — keep shared modules app-agnostic.",
             },
           ],
         },

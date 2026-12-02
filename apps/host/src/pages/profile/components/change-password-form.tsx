@@ -8,8 +8,8 @@ import { z } from "zod"
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
-import { apiUrl } from "@/utils/api-url"
-import { describeError } from "@/utils/http-error"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
 
 type PasswordPayload = components["schemas"]["PasswordUpdateRequest"]
 

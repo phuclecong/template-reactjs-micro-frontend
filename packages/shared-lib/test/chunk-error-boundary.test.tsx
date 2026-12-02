@@ -5,10 +5,13 @@ import userEvent from "@testing-library/user-event"
 import { I18nextProvider } from "react-i18next"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import i18n from "@/utils/i18n"
-import { CHUNK_RELOAD_MARKER, type ChunkModule } from "@/utils/lazy-with-retry"
-import { ChunkErrorBoundary } from "@/components/chunk-error-boundary"
-import { RetryableLazy } from "@/components/retryable-lazy"
+import i18n from "./i18n"
+import {
+  CHUNK_RELOAD_MARKER,
+  type ChunkModule,
+} from "../src/utils/lazy-with-retry"
+import { ChunkErrorBoundary } from "../src/components/chunk-error-boundary"
+import { RetryableLazy } from "../src/components/retryable-lazy"
 
 function withI18n(node: ReactNode) {
   return <I18nextProvider i18n={i18n}>{node}</I18nextProvider>

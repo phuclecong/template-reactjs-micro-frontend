@@ -4,7 +4,7 @@ import type { DashboardSummary } from "@workspace/api/schemas"
 import { useCallback, useEffect, useRef } from "react"
 
 import { useLiveStatus } from "@/providers/live-provider"
-import { apiUrl } from "@/utils/api-url"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
 
 /** Stable key so the Dashboard can invalidate exactly its own query. */
 export const TASK_SUMMARY_QUERY_KEY = ["dashboard", "task-summary"] as const

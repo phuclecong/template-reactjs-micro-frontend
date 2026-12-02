@@ -13,7 +13,7 @@ import {
   TASK_EXPORT_UNPARSE_CONFIG,
   mapTaskToExportRow,
 } from "@/pages/tasks/utils/export"
-import { describeError } from "@/utils/http-error"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
 
 import { useUserEmailLookup } from "./use-user-email-lookup"
 

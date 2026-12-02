@@ -21,8 +21,8 @@ import {
   translateTaskImportReason,
   type TaskImportFileError,
 } from "@/pages/tasks/utils/import"
-import { apiUrl } from "@/utils/api-url"
-import { describeError } from "@/utils/http-error"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
 
 type TaskImportPreviewSummary = TaskImportPreviewResponse["summary"]
 

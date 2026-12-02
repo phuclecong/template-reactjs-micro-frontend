@@ -38,16 +38,20 @@ import {
   USER_COLUMN_WIDTHS,
   USER_SKELETON_COLUMN_WIDTHS,
 } from "@/pages/users/utils/column-widths"
-import type { CurrentUser, UserRow } from "@/pages/users/utils"
+import type { CurrentUser } from "@workspace/shared-lib/identity"
+import type { UserRow } from "@/pages/users/utils"
 import {
   buildUsersSearchParams,
   parseUsersUrlState,
   userFiltersFromCrud,
   userFiltersToCrud,
 } from "@/pages/users/utils/url-state"
-import { apiUrl } from "@/utils/api-url"
-import { describeError, errorCode } from "@/utils/http-error"
-import { roleIdsOf } from "@/utils/role-titles"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
+import {
+  describeError,
+  errorCode,
+} from "@workspace/shared-lib/utils/http-error"
+import { roleIdsOf } from "@workspace/shared-lib/utils/role-titles"
 
 /** The search box commits after the user pauses for this long. */
 const SEARCH_DEBOUNCE_MS = 300

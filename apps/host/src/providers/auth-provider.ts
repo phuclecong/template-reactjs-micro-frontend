@@ -7,9 +7,12 @@ import {
   resetPassword as resetPasswordRequest,
 } from "@/utils/auth-client"
 import i18n from "@/utils/i18n"
-import { roleIdsOf } from "@/utils/role-titles"
 import type { components } from "@workspace/api/contract"
 import type { PublicUser, RoleSummary } from "@workspace/api/service"
+import type { SessionUser } from "@workspace/shared-lib/identity"
+import { roleIdsOf } from "@workspace/shared-lib/utils/role-titles"
+
+export type { SessionUser, ShellUser } from "@workspace/shared-lib/identity"
 
 /** Request shapes come from the contract; consumers must not redeclare them. */
 type ForgotPasswordRequest = components["schemas"]["ForgotPasswordRequest"]
@@ -23,17 +26,6 @@ type ResetPasswordRequest = components["schemas"]["ResetPasswordRequest"]
  * httpOnly cookie: sessionStorage (not localStorage) keeps the token scoped to
  * the current tab and is cleared when the tab closes.
  */
-
-export interface SessionUser {
-  id: string
-  name: string
-  email: string
-  /** Every Role the User holds. This is the single source of Role identity. */
-  roles: RoleSummary[]
-}
-
-/** The identity subset the app shell and sidebar render in the footer. */
-export type ShellUser = Pick<SessionUser, "name" | "email" | "roles">
 
 const SESSION_KEY = "auth.session"
 

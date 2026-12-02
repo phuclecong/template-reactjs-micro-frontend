@@ -18,7 +18,7 @@ import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { IntentLink } from "@/components/intent-link"
-import type { ShellUser } from "@/providers/auth-provider"
+import type { ShellUser } from "@workspace/shared-lib/identity"
 
 /**
  * Route segment → translation key, used to label breadcrumb crumbs for the

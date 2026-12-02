@@ -3,7 +3,7 @@ import { useGetIdentity } from "@refinedev/core"
 
 import { AppShellSkeleton } from "@/components/page-skeletons"
 import { AppShell } from "@/components/app-shell"
-import type { ShellUser } from "@/providers/auth-provider"
+import type { ShellUser } from "@workspace/shared-lib/identity"
 
 /**
  * Shared layout for every authenticated route: the app shell

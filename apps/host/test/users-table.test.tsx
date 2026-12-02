@@ -20,7 +20,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import i18n from "@/utils/i18n"
 import { UsersTable } from "@/pages/users/components/users-table"
-import type { CurrentUser } from "@/pages/users/utils"
+import type { CurrentUser } from "@workspace/shared-lib/identity"
 import { USER_SKELETON_COLUMN_WIDTHS } from "@/pages/users/utils/column-widths"
 
 const ROLES = [
@@ -594,7 +594,9 @@ describe("UsersTable Role editor", () => {
     await screen.findByRole("cell", { name: "Ada Admin" })
 
     const user = userEvent.setup()
-    await user.click(screen.getByRole("button", { name: "Roles for Ada Admin" }))
+    await user.click(
+      screen.getByRole("button", { name: "Roles for Ada Admin" })
+    )
     await user.click(
       await screen.findByRole("checkbox", { name: "Administrator" })
     )
@@ -623,7 +625,9 @@ describe("UsersTable Role editor", () => {
     await screen.findByRole("cell", { name: "Ada Admin" })
 
     const user = userEvent.setup()
-    await user.click(screen.getByRole("button", { name: "Roles for Ada Admin" }))
+    await user.click(
+      screen.getByRole("button", { name: "Roles for Ada Admin" })
+    )
     await user.click(await screen.findByRole("checkbox", { name: "Member" }))
     await user.click(screen.getByRole("checkbox", { name: "Administrator" }))
     await user.click(screen.getByRole("button", { name: "Save" }))

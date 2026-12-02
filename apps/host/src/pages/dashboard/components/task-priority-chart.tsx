@@ -16,7 +16,7 @@ import {
 import { useTranslation } from "react-i18next"
 import { Cell, Pie, PieChart } from "recharts"
 
-import { useReducedMotion } from "@/hooks/use-reduced-motion"
+import { useReducedMotion } from "@workspace/shared-lib/hooks/use-reduced-motion"
 import { PRIORITY_COLORS } from "../utils/chart-colors"
 import { ChartDataTable } from "./chart-data-table"
 

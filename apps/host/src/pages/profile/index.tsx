@@ -23,9 +23,9 @@ import { Input } from "@workspace/ui/components/input"
 
 import { ProfileSectionSkeleton } from "@/components/page-skeletons"
 import { updateSessionUser } from "@/providers/auth-provider"
-import { apiUrl } from "@/utils/api-url"
-import { describeError } from "@/utils/http-error"
-import { formatRoleTitles } from "@/utils/role-titles"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
+import { formatRoleTitles } from "@workspace/shared-lib/utils/role-titles"
 import { ChangePasswordForm } from "./components/change-password-form"
 import {
   CURRENT_USER_QUERY_KEY,

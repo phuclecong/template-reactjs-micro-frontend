@@ -17,7 +17,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { formatDateTime, resolveLocale } from "@workspace/ui/lib/date"
 
-import { RetryableLazy } from "@/components/retryable-lazy"
+import { RetryableLazy } from "@workspace/shared-lib/components/retryable-lazy"
 import {
   TaskPriorityBadge,
   TaskStatusBadge,
@@ -39,9 +39,9 @@ import {
   buildTasksSearchParams,
   parseTasksUrlState,
 } from "@/pages/tasks/utils/url-state"
-import type { CurrentUser } from "@/pages/users/utils"
-import { useIntentPrefetch } from "@/hooks/use-intent-prefetch"
-import { describeError } from "@/utils/http-error"
+import type { CurrentUser } from "@workspace/shared-lib/identity"
+import { useIntentPrefetch } from "@workspace/shared-lib/hooks/use-intent-prefetch"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
 
 /**
  * Memoized actions cell. `task` (the row object) and the stable callbacks let

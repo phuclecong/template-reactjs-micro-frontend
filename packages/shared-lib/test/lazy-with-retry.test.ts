@@ -5,7 +5,7 @@ import {
   lazyWithRetry,
   loadWithRetry,
   type RetryEnvironment,
-} from "@/utils/lazy-with-retry"
+} from "../src/utils/lazy-with-retry"
 
 function environment(
   overrides: Partial<RetryEnvironment> = {}
