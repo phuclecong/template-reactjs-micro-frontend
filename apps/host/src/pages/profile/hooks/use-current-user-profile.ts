@@ -1,7 +1,7 @@
 import { useCustom } from "@refinedev/core"
 import type { PublicUser } from "@workspace/api/service"
 
-import { apiUrl } from "@/utils/api-url"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
 
 /** Stable key so the Profile page and its save flow can invalidate the read. */
 export const CURRENT_USER_QUERY_KEY = ["profile", "me"] as const

@@ -2,7 +2,7 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { useIntentPrefetch } from "@/hooks/use-intent-prefetch"
+import { useIntentPrefetch } from "../src/hooks/use-intent-prefetch"
 
 function Probe({ onIntent }: { onIntent: () => void }) {
   const handlers = useIntentPrefetch(onIntent)

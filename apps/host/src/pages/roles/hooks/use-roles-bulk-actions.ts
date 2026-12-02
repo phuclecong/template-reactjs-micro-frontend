@@ -1,8 +1,8 @@
 import { useBulkActions } from "@workspace/shared-lib/hooks"
 import type { components } from "@workspace/api/contract"
 import { track } from "@workspace/observability"
-import { apiUrl } from "@/utils/api-url"
-import { describeError } from "@/utils/http-error"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
 
 type RoleBulkFailure = components["schemas"]["RoleBulkFailure"]
 

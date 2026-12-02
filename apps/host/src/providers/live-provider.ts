@@ -2,7 +2,7 @@ import type { LiveEvent, LiveProvider } from "@refinedev/core"
 import { useSyncExternalStore } from "react"
 
 import { getAuthToken } from "@/providers/auth-provider"
-import { apiUrl } from "@/utils/api-url"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
 import { ensureMockWorker } from "@/utils/mock-worker"
 
 /**

@@ -5,8 +5,8 @@ import { isAdministratorRoles } from "@workspace/api/policy"
 import type { TaskRecord } from "@workspace/api/schemas"
 
 import type { UserOption } from "@/pages/tasks/utils"
-import type { CurrentUser } from "@/pages/users/utils"
-import { roleIdsOf } from "@/utils/role-titles"
+import type { CurrentUser } from "@workspace/shared-lib/identity"
+import { roleIdsOf } from "@workspace/shared-lib/utils/role-titles"
 
 /**
  * The user lookup the Tasks table needs: options for the assignee controls and

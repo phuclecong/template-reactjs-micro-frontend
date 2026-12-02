@@ -1,7 +1,7 @@
 import { useCallback } from "react"
 import { Link } from "react-router-dom"
 
-import { useIntentPrefetch } from "@/hooks/use-intent-prefetch"
+import { useIntentPrefetch } from "@workspace/shared-lib/hooks/use-intent-prefetch"
 import { prefetchRoute } from "@/routes/route-loaders"
 
 type IntentLinkProps = React.ComponentProps<typeof Link>

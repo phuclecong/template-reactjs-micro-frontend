@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "declaration": false,
     "declarationMap": false,
+    "types": ["node", "vite/client"],
     "paths": {
       "@workspace/shared-lib/*": ["./src/*"]
     }
