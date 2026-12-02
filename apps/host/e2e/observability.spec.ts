@@ -1,6 +1,6 @@
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test"
 
-import { login } from "./helpers"
+import { login, waitForTable } from "./helpers"
 
 type ConsoleEntry = {
   kind?: string
@@ -15,7 +15,7 @@ async function openTasks(page: Page) {
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 async function findEntry(

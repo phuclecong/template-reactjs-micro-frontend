@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { rowByText, scrollRowIntoView } from "./helpers"
+import { rowByText, scrollRowIntoView, waitForTable } from "./helpers"
 
 // The Due date filter maps date-only URL bounds to local-day UTC instants. Pin
 // the browser to UTC so the seeded noon-UTC Due dates and the test's expected
@@ -20,7 +20,7 @@ async function openTasks(page: Page) {
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 async function openDueDateFilter(page: Page) {

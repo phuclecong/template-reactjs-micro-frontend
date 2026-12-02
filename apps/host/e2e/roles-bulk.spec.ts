@@ -5,6 +5,7 @@ import {
   login,
   rowByText,
   scrollRowIntoView,
+  waitForTable,
 } from "./helpers"
 
 type ConsoleEntry = {
@@ -38,7 +39,7 @@ async function findEvent(
 async function openRoles(page: Page) {
   await page.getByRole("link", { name: "Roles" }).click()
   await expect(page).toHaveURL(/\/roles/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 async function loginAsAdmin(page: Page) {
@@ -281,7 +282,7 @@ test("selection clears whenever filters, sort, or page size change", async ({
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0)
 
   await page.getByRole("button", { name: "Clear all" }).click()
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 
   // A sort change clears the selection.
   await scrollRowIntoView(page, rowByText(page, "Designer"))
@@ -306,7 +307,7 @@ test("members see no selection checkboxes or bulk controls", async ({
   await login(page, "member@example.com", "memberpass")
   await openRoles(page)
 
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
   await expect(page.getByRole("checkbox")).toHaveCount(0)
   await expect(bulkBar(page)).toHaveCount(0)
   await expect(

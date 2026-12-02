@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { rowByText, scrollRowIntoView } from "./helpers"
+import { rowByText, scrollRowIntoView, waitForTable } from "./helpers"
 
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login")
@@ -13,7 +13,7 @@ async function login(page: Page, email: string, password: string) {
 async function openTasks(page: Page) {
   await page.locator('[data-sidebar="menu-button"]', { hasText: "Tasks" }).click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 test("sortable column header is keyboard operable and exposes aria-sort", async ({

@@ -210,13 +210,29 @@ export async function login(page: Page, email: string, password: string) {
   await expect(page).toHaveURL(/\/dashboard$/)
 }
 
+/**
+ * Wait for the current list screen's own table.
+ *
+ * React Router keeps the previous screen mounted during a navigation
+ * transition. Navigating in from the Dashboard therefore leaves its three
+ * sr-only chart tables in the DOM for a moment, making a bare
+ * `getByRole("table")` ambiguous (strict-mode violation). Every list screen
+ * renders inside `TablePageLayout`, so scope the wait to that frame; this also
+ * proves the transition committed.
+ */
+export async function waitForTable(page: Page) {
+  await expect(
+    page.locator('[data-slot="table-page-layout"] [data-slot="table"]')
+  ).toBeVisible()
+}
+
 /** Open the Tasks list from the sidebar and wait for its table. */
 export async function openTasks(page: Page) {
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 /** Sign in, then open the Tasks list. */

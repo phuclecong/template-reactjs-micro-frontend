@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { rowByText } from "./helpers"
+import { rowByText, waitForTable } from "./helpers"
 
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login")
@@ -15,7 +15,7 @@ async function openTasks(page: Page) {
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 test("admin creates, edits, and deletes a task", async ({ page }) => {

@@ -1,6 +1,6 @@
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test"
 
-import { formatLocalDateTime, login, rowByText } from "./helpers"
+import { formatLocalDateTime, login, rowByText, waitForTable } from "./helpers"
 
 type ConsoleEntry = {
   kind?: string
@@ -35,7 +35,7 @@ async function findEvent(
 async function openRoles(page: Page) {
   await page.getByRole("link", { name: "Roles" }).click()
   await expect(page).toHaveURL(/\/roles/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 test("admin creates a role with inline validation, a toast, and a refreshed list", async ({
