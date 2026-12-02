@@ -35,7 +35,7 @@ import {
   buildRolesSearchParams,
   parseRolesUrlState,
 } from "@/pages/roles/utils/url-state"
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import { describeError } from "@/utils/http-error"
 
 /**

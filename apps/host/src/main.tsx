@@ -7,7 +7,7 @@ import {
   installUnhandledRejectionReporter,
   installWebVitals,
   reportError,
-} from "@/observability"
+} from "@workspace/observability"
 import { App } from "./App.tsx"
 
 installUnhandledRejectionReporter()

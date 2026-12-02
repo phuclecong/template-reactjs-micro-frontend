@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import i18n from "@/utils/i18n"
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import { useRolesBulkActions } from "@/pages/roles/hooks/use-roles-bulk-actions"
 import {
   createBulkHarness,
@@ -11,7 +11,7 @@ import {
   type BulkCustomCall,
 } from "./bulk-harness"
 
-vi.mock("@/observability", () => ({ track: vi.fn() }))
+vi.mock("@workspace/observability", () => ({ track: vi.fn() }))
 
 const trackMock = vi.mocked(track)
 

@@ -25,6 +25,9 @@
       "@/*": ["./src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"],
       "@workspace/api/*": ["../../packages/api/src/*"],
+      "@workspace/observability": [
+        "../../packages/observability/src/index.ts"
+      ],
       "@workspace/shared-lib/*": ["../../packages/shared-lib/src/*"]
     }
   },

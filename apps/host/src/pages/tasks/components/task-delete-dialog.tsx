@@ -3,7 +3,7 @@ import { useDelete, type HttpError } from "@refinedev/core"
 import type { TaskRecord } from "@workspace/api/schemas"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import { describeError } from "@/utils/http-error"
 
 export function DeleteTaskDialog({

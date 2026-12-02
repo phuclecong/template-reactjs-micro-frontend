@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest"
 
-import { setSink, track } from "@/observability"
-import type { Entry } from "@/observability"
+import { setSink, track } from "../src/index"
+import type { Entry } from "../src/index"
 
 afterEach(() => {
   setSink()

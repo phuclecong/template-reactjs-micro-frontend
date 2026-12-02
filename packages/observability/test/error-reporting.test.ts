@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   installUnhandledRejectionReporter,
   reportError,
-} from "@/observability"
-import type { LogEntry } from "@/observability"
+} from "../src/index"
+import type { LogEntry } from "../src/index"
 
 function firstConsoleError(): LogEntry {
   return vi.mocked(console.error).mock.calls[0]?.[0] as LogEntry

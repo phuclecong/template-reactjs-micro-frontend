@@ -14,7 +14,7 @@ import type {
   TaskImportRow,
 } from "@workspace/api/schemas"
 
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import {
   TASK_IMPORT_MAX_BYTES,
   parseTaskImportCsv,

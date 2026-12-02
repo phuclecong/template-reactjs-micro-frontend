@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { log, setSink } from "@/observability"
-import type { Entry, LogEntry } from "@/observability"
+import { log, setSink } from "../src/index"
+import type { Entry, LogEntry } from "../src/index"
 
 function captureEntries(): Entry[] {
   const entries: Entry[] = []

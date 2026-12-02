@@ -31,7 +31,7 @@ import {
   toTaskPayload,
   type TaskFormValues,
 } from "@/pages/tasks/utils/task-schema"
-import { track } from "@/observability"
+import { track } from "@workspace/observability"
 import { describeError } from "@/utils/http-error"
 
 /**
