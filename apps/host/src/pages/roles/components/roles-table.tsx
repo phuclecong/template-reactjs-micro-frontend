@@ -36,7 +36,7 @@ import {
   parseRolesUrlState,
 } from "@/pages/roles/utils/url-state"
 import { track } from "@workspace/observability"
-import { describeError } from "@/utils/http-error"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
 
 /**
  * The Delete action owns its access check so the `columns` memo stays stable

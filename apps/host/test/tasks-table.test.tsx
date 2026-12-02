@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import i18n from "@/utils/i18n"
 import { TasksTable } from "@/pages/tasks/components/tasks-table"
-import type { CurrentUser } from "@/pages/users/utils"
+import type { CurrentUser } from "@workspace/shared-lib/identity"
 
 const USERS = [
   { id: "usr_admin", name: "Ada Admin" },
@@ -186,9 +186,7 @@ describe("TasksTable predicate selection", () => {
     const mine = await screen.findByRole("checkbox", {
       name: "Select Mine to edit",
     })
-    expect(
-      screen.queryByRole("region", { name: "Bulk actions" })
-    ).toBeNull()
+    expect(screen.queryByRole("region", { name: "Bulk actions" })).toBeNull()
 
     await user.click(mine)
 
@@ -207,9 +205,7 @@ describe("TasksTable predicate selection", () => {
     await user.click(theirs)
 
     await waitFor(() =>
-      expect(
-        screen.queryByRole("region", { name: "Bulk actions" })
-      ).toBeNull()
+      expect(screen.queryByRole("region", { name: "Bulk actions" })).toBeNull()
     )
   })
 })

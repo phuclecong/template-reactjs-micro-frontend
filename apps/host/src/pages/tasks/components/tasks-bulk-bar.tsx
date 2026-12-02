@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import type { TaskRecord } from "@workspace/api/schemas"
 import { Button } from "@workspace/ui/components/button"
 
-import { RetryableLazy } from "@/components/retryable-lazy"
+import { RetryableLazy } from "@workspace/shared-lib/components/retryable-lazy"
 import {
   prefetchTaskOverlay,
   taskOverlayLoaders,
@@ -13,7 +13,7 @@ import {
   type TaskBulkPatch,
 } from "@/pages/tasks/hooks/use-task-bulk-actions"
 import type { UserOption } from "@/pages/tasks/utils"
-import { useIntentPrefetch } from "@/hooks/use-intent-prefetch"
+import { useIntentPrefetch } from "@workspace/shared-lib/hooks/use-intent-prefetch"
 
 /**
  * The bar above the Tasks table. It appears once rows are selected, reports

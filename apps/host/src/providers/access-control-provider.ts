@@ -1,6 +1,6 @@
 import type { AccessControlProvider } from "@refinedev/core"
 import { isAdministratorRoles } from "@workspace/api/policy"
-import { roleIdsOf } from "@/utils/role-titles"
+import { roleIdsOf } from "@workspace/shared-lib/utils/role-titles"
 import { ensureAuthUser } from "./auth-provider"
 
 /**

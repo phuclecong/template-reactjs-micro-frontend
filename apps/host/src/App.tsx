@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 
-import { RetryableLazy } from "@/components/retryable-lazy"
+import { RetryableLazy } from "@workspace/shared-lib/components/retryable-lazy"
 import { ThemeProvider } from "@/components/theme-provider"
 import {
   AuthPageSkeleton,

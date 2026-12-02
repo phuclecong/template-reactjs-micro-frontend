@@ -6,12 +6,12 @@ import {
   type ReactNode,
 } from "react"
 
-import { ChunkErrorBoundary } from "@/components/chunk-error-boundary"
+import { ChunkErrorBoundary } from "./chunk-error-boundary"
 import {
   lazyWithRetry,
   type AnyComponent,
   type ChunkModule,
-} from "@/utils/lazy-with-retry"
+} from "../utils/lazy-with-retry"
 
 type RetryableLazyProps<C extends AnyComponent> = {
   /** Stable dynamic import (for example an entry in a loader map). */

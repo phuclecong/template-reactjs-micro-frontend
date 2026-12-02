@@ -15,7 +15,7 @@ import { MemoryRouter, useLocation } from "react-router-dom"
 import type { ColumnDef, Row } from "@tanstack/react-table"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { RetryableLazy } from "@/components/retryable-lazy"
+import { RetryableLazy } from "@workspace/shared-lib/components/retryable-lazy"
 import i18n from "@/utils/i18n"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { useDialog } from "@workspace/shared-lib/hooks"

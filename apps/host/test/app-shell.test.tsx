@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import i18n from "@/utils/i18n"
 import { AppShell } from "@/components/app-shell"
-import type { ShellUser } from "@/providers/auth-provider"
+import type { ShellUser } from "@workspace/shared-lib/identity"
 
 const USER: ShellUser = {
   name: "Ada Admin",

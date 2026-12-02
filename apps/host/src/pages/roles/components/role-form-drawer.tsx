@@ -29,7 +29,10 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { useEnums } from "@workspace/shared-lib/hooks"
 
 import { track } from "@workspace/observability"
-import { describeError, errorCode } from "@/utils/http-error"
+import {
+  describeError,
+  errorCode,
+} from "@workspace/shared-lib/utils/http-error"
 import {
   createRoleFormSchema,
   emptyRoleFormValues,

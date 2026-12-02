@@ -5,8 +5,8 @@ import userEvent from "@testing-library/user-event"
 import { I18nextProvider } from "react-i18next"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import i18n from "@/utils/i18n"
-import { ErrorBoundary } from "@/components/error-boundary"
+import i18n from "./i18n"
+import { ErrorBoundary } from "../src/components/error-boundary"
 
 function withI18n(node: ReactNode) {
   return <I18nextProvider i18n={i18n}>{node}</I18nextProvider>

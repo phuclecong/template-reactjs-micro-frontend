@@ -1,5 +1,5 @@
 import type { ServiceResult } from "@workspace/api/service"
-import { apiUrl } from "@/utils/api-url"
+import { apiUrl } from "@workspace/shared-lib/utils/api-url"
 import { ensureMockWorker } from "@/utils/mock-worker"
 
 async function post(path: string, body: unknown): Promise<ServiceResult> {

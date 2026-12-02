@@ -22,7 +22,7 @@ import {
   YAxis,
 } from "recharts"
 
-import { useReducedMotion } from "@/hooks/use-reduced-motion"
+import { useReducedMotion } from "@workspace/shared-lib/hooks/use-reduced-motion"
 import { STATUS_COLORS } from "../utils/chart-colors"
 import { ChartDataTable } from "./chart-data-table"
 

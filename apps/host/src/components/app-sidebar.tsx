@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom"
 import { IntentLink } from "@/components/intent-link"
 import { useTranslation } from "react-i18next"
 import { useLogout } from "@refinedev/core"
-import { formatRoleTitles } from "@/utils/role-titles"
+import { formatRoleTitles } from "@workspace/shared-lib/utils/role-titles"
 import {
   ChevronRightIcon,
   ClipboardListIcon,

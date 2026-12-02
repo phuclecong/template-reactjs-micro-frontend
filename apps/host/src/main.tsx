@@ -2,7 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import "@/styles/app.css"
-import { ErrorBoundary } from "@/components/error-boundary"
+import { ErrorBoundary } from "@workspace/shared-lib/components/error-boundary"
 import {
   installUnhandledRejectionReporter,
   installWebVitals,

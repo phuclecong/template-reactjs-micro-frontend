@@ -32,7 +32,7 @@ import {
   type TaskFormValues,
 } from "@/pages/tasks/utils/task-schema"
 import { track } from "@workspace/observability"
-import { describeError } from "@/utils/http-error"
+import { describeError } from "@workspace/shared-lib/utils/http-error"
 
 /**
  * Create/edit drawer. It remounts on every open (`useDialog` version), so one
