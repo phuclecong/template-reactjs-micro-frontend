@@ -3,11 +3,12 @@ import { defineConfig, loadEnv, type Plugin } from "vite"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { federation } from "@module-federation/vite"
+import { sharedDependencies } from "@workspace/remote-contract"
 
-import { shared } from "../../mf.shared.mjs"
 import { VENDOR_CODE_SPLITTING } from "./scripts/perf/vendor-groups.mjs"
 
 const DEFAULT_TASKS_REMOTE_ENTRY = "http://localhost:5174/remoteEntry.js"
+const DEFAULT_ADMIN_REMOTE_ENTRY = "http://localhost:5175/remoteEntry.js"
 
 /**
  * Records which modules landed in each emitted chunk. `build.manifest` lists
@@ -47,6 +48,10 @@ export default defineConfig(({ mode }) => {
     process.env.VITE_REMOTE_TASKS_URL ??
     env.VITE_REMOTE_TASKS_URL ??
     DEFAULT_TASKS_REMOTE_ENTRY
+  const adminRemoteEntry =
+    process.env.VITE_REMOTE_ADMIN_URL ??
+    env.VITE_REMOTE_ADMIN_URL ??
+    DEFAULT_ADMIN_REMOTE_ENTRY
 
   return {
     plugins: [
@@ -65,8 +70,17 @@ export default defineConfig(({ mode }) => {
             entryGlobalName: "tasks",
             shareScope: "default",
           },
+          // Not fetched until a route imports an admin expose; the
+          // `loaded-first` strategy keeps this entry off startup.
+          admin: {
+            type: "module",
+            name: "admin",
+            entry: adminRemoteEntry,
+            entryGlobalName: "admin",
+            shareScope: "default",
+          },
         },
-        shared,
+        shared: sharedDependencies(),
         // CRITICAL: version-first (the default) preloads Remote entries at
         // startup. loaded-first plus dynamic imports keeps the Remote lazy.
         shareStrategy: "loaded-first",

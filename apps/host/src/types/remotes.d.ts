@@ -1,15 +1,8 @@
 /**
- * Hand-written ambient declarations for federation-exposed Remote modules.
- * `dts: false` is set on both sides, so this file is the type contract the Host
- * controls. Ticket #4 will move these declarations into
- * `@workspace/remote-contract`.
+ * Typed access to federation-exposed Remote modules.
+ *
+ * `dts: false` is set on both sides, so the ambient declarations shipped by
+ * `@workspace/remote-contract/ambient` are the type contract the Host
+ * compiles against. This file only pulls them into the Host program.
  */
-declare module "tasks/HarnessPage" {
-  import type { ComponentType } from "react"
-
-  export type LiveStatus = "offline" | "connecting" | "live" | "reconnecting"
-  export type HarnessPageProps = { liveStatus: LiveStatus }
-
-  const HarnessPage: ComponentType<HarnessPageProps>
-  export default HarnessPage
-}
+import "@workspace/remote-contract/ambient"

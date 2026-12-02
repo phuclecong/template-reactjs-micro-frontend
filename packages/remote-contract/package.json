@@ -1,0 +1,27 @@
+{
+  "name": "@workspace/remote-contract",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify:manifests": "REQUIRE_MANIFESTS=1 vitest run test/verify-manifests.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "eslint": "^9",
+    "typescript": "~6",
+    "vitest": "^5.1.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./ambient": "./src/ambient.d.ts",
+    "./manifest": "./src/manifest.ts"
+  }
+}
