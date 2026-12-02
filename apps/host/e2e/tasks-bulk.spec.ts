@@ -5,7 +5,7 @@ import {
   type Page,
 } from "@playwright/test"
 
-import { login, rowByText, scrollRowIntoView } from "./helpers"
+import { login, rowByText, scrollRowIntoView, waitForTable } from "./helpers"
 
 type ConsoleEntry = {
   kind?: string
@@ -40,7 +40,7 @@ async function openTasks(page: Page) {
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 async function loginAsAdmin(page: Page) {

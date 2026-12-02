@@ -1,6 +1,6 @@
 import * as React from "react"
 import type { RoleSummary } from "@workspace/api/schemas"
-import { useLocation } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { IntentLink } from "@/components/intent-link"
 import { useTranslation } from "react-i18next"
 import { useLogout } from "@refinedev/core"
@@ -8,6 +8,7 @@ import { formatRoleTitles } from "@workspace/shared-lib/utils/role-titles"
 import {
   ChevronRightIcon,
   ClipboardListIcon,
+  FlaskConicalIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   SettingsIcon,
@@ -181,6 +182,29 @@ export function AppSidebar({
             </SidebarGroup>
           </Collapsible>
         ))}
+        {/* TEMPORARY (spike #3): a direct link to the federated harness.
+            Removed by ticket #7. */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-sm text-sidebar-foreground">
+            Spike
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={pathname === "/mf-harness"}
+                  tooltip="MF Harness"
+                  render={
+                    <Link to="/mf-harness" onClick={handleNavigate} />
+                  }
+                >
+                  <FlaskConicalIcon />
+                  <span>MF Harness</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

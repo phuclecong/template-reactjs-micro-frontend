@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { rowByText, scrollRowIntoView } from "./helpers"
+import { rowByText, scrollRowIntoView, waitForTable } from "./helpers"
 
 test("tasks table loads and searches", async ({ page }) => {
   await page.goto("/login")
@@ -12,7 +12,7 @@ test("tasks table loads and searches", async ({ page }) => {
   await page.locator('[data-sidebar="menu-button"]', { hasText: "Tasks" }).click()
   await expect(page).toHaveURL(/\/tasks$/)
 
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
   // The table renders the Task body in its own Description column.
   await expect(
     page.getByRole("columnheader", { name: "Description" })

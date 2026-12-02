@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { login } from "./helpers"
+import { login, waitForTable } from "./helpers"
 
 const SETTINGS_ROUTE_MODULE = /\/src\/routes\/settings\.tsx/
 const USERS_ROUTE_MODULE = /\/src\/routes\/users\.tsx/
@@ -39,7 +39,7 @@ test("route chunks load on intent only, never at startup or while idle", async (
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 
   // Settling on Tasks does not warm Users or Settings.
   await page.waitForTimeout(1000)

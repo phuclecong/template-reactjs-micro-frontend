@@ -11,9 +11,14 @@ import {
   TablePageSkeleton,
 } from "@/components/page-skeletons"
 import { Providers } from "@/providers"
+import { useLiveStatus } from "@/providers/live-provider"
 import { ProtectedRoute, RedirectIfAuthed } from "@/routes/protected-route"
 import { AppShellLayout } from "@/routes/app-shell-layout"
-import { routeLoaders, type RoutePath } from "@/routes/route-loaders"
+import {
+  harnessPageLoader,
+  routeLoaders,
+  type RoutePath,
+} from "@/routes/route-loaders"
 
 // Route views are split out of the entry chunk. `routeLoaders` is also used by
 // sidebar/breadcrumb intent prefetching, so both paths share one import. Each
@@ -34,6 +39,23 @@ function LazyRoute({
       key={path}
       loader={routeLoaders[path]}
       props={{}}
+      fallback={fallback}
+    />
+  )
+}
+
+/**
+ * Temporary spike route: the tasks Remote harness reads the Host's live-status
+ * store and receives it as a prop, proving Host state flows into a Remote.
+ * Removed in ticket #7 in favour of the real Tasks pages.
+ */
+function MfHarnessRoute({ fallback }: { fallback: ReactNode }) {
+  const liveStatus = useLiveStatus()
+
+  return (
+    <RetryableLazy
+      loader={harnessPageLoader}
+      props={{ liveStatus }}
       fallback={fallback}
     />
   )
@@ -118,6 +140,14 @@ export function App() {
                       path="/roles"
                       fallback={<TablePageSkeleton kind="roles" />}
                     />
+                  }
+                />
+                {/* TEMPORARY (spike #3): proves lazy federation composition.
+                    Removed by ticket #7. */}
+                <Route
+                  path="/mf-harness"
+                  element={
+                    <MfHarnessRoute fallback={<SettingsPageSkeleton />} />
                   }
                 />
                 <Route

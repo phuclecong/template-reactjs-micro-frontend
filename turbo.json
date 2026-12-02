@@ -1,7 +1,13 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "globalEnv": ["CI", "NODE_ENV", "VITE_API_URL", "VITE_GOOGLE_CLIENT_ID"],
+  "globalEnv": [
+    "CI",
+    "NODE_ENV",
+    "VITE_API_URL",
+    "VITE_GOOGLE_CLIENT_ID",
+    "VITE_REMOTE_TASKS_URL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

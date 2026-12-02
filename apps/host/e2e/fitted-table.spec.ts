@@ -8,6 +8,7 @@ import {
   expectWindowLocked,
   login,
   seedRoles,
+  waitForTable,
 } from "./helpers"
 
 type Screen = {
@@ -135,7 +136,7 @@ test("list screens fit the frame and only the table body scrolls", async ({
   for (const screen of SCREENS) {
     await page.goto(screen.path)
     await expect(screen.ready(page)).toBeVisible()
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
     await expect(page.locator(PAGE_FRAME)).toBeVisible()
 
     // The window and the content region do not scroll at the default size.
@@ -165,7 +166,7 @@ test("scrolling the body keeps the header and pagination in place", async ({
 
   for (const path of ["/roles", "/tasks"]) {
     await page.goto(path)
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
     await expectFrameFitted(page)
 
     const initial = await scrollGeometry(page)
@@ -220,7 +221,7 @@ test("page, page-size, filter, and sort changes return the body to the top", asy
   // Enough Roles to page and to overflow the body.
   await seedRoles(page, 52)
   await page.goto("/roles")
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
   await expectFrameFitted(page)
 
   async function expectResetAfter(change: () => Promise<void>) {
@@ -282,7 +283,7 @@ test("horizontal overflow stays inside the table at a narrow width", async ({
   for (const screen of SCREENS) {
     await page.goto(screen.path)
     await expect(screen.ready(page)).toBeVisible()
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
 
     // The table really is wider than its frame at this viewport, so the
     // overflow is not absent - it is owned by the table.
@@ -348,7 +349,7 @@ test("narrow viewports start with the filter controls collapsed", async ({
 
   for (const screen of screens) {
     await page.goto(screen.path)
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
 
     // Compact by default: the controls stay out of the way until requested.
     await expect(screen.control).toHaveCount(0)
@@ -366,7 +367,7 @@ test("a very short viewport falls back to content-region scrolling", async ({
   // Enough Roles that the frame cannot fit them at this height.
   await seedRoles(page, 52)
   await page.goto("/roles")
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 
   const initial = await frameGeometry(page)
   expect(initial.regionScrollHeight).toBeGreaterThan(initial.regionClientHeight)
@@ -434,7 +435,7 @@ test("the loading skeleton fills the frame and clips extra rows", async ({
   expect(metrics.clientHeight).toBeGreaterThanOrEqual(240)
   expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight)
 
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 })
 
 async function stubRolesList(
@@ -498,7 +499,7 @@ test("the empty state fills the fitted frame without pagination", async ({
 test("the no-match state fills the fitted frame", async ({ page }) => {
   await login(page, "admin@example.com", "adminpass")
   await page.goto("/tasks")
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 
   await page.getByRole("textbox", { name: "Search tasks" }).fill("no-such-task")
 
@@ -539,7 +540,7 @@ test("a Member gets the same fitted, body-scrolling tables", async ({
   for (const screen of SCREENS) {
     await page.goto(screen.path)
     await expect(screen.ready(page)).toBeVisible()
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
 
     await expectWindowLocked(page)
     await expectFrameFitted(page)

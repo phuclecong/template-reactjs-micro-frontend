@@ -6,6 +6,7 @@ import {
   TABLE_FOOTER,
   expectWindowLocked,
   login,
+  waitForTable,
 } from "./helpers"
 
 test("the browser window does not scroll on any authenticated route", async ({
@@ -24,7 +25,7 @@ test("the browser window does not scroll on any authenticated route", async ({
   for (const route of routes) {
     await page.goto(route.path)
     if (route.ready === "table") {
-      await expect(page.getByRole("table")).toBeVisible()
+      await waitForTable(page)
     } else {
       await expect(
         page.getByRole("heading", { name: route.name })
@@ -78,7 +79,7 @@ test("list screens render through the shared viewport-fitted page frame", async 
 
   for (const path of ["/roles", "/tasks", "/users"]) {
     await page.goto(path)
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
 
     const frame = page.locator(PAGE_FRAME)
     await expect(frame).toBeVisible()
@@ -135,7 +136,7 @@ test("short-viewport list screens grow the frame and scroll the content region",
 
   for (const path of ["/roles", "/tasks", "/users"]) {
     await page.goto(path)
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
 
     const geometry = await page.evaluate(
       ({ regionSelector, frameSelector }) => {

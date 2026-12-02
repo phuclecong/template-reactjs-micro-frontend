@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { expectLogicalRowCount, login, rowByText } from "./helpers"
+import { expectLogicalRowCount, login, rowByText, waitForTable } from "./helpers"
 
 async function openUsers(page: Page) {
   await page.getByRole("link", { name: "Users" }).click()
@@ -10,7 +10,7 @@ async function openUsers(page: Page) {
   await expect(
     page.getByRole("textbox", { name: "Search users" })
   ).toBeVisible()
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 async function openRolesPopover(page: Page, name: string) {

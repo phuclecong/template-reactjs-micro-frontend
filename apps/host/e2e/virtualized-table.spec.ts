@@ -12,13 +12,14 @@ import {
   scrollRowIntoView,
   seedRoles,
   tableRows,
+  waitForTable,
 } from "./helpers"
 
 async function openRoles(page: Page, search = "", extraRoles = 0) {
   await login(page, "admin@example.com", "adminpass")
   if (extraRoles > 0) await seedRoles(page, extraRoles)
   await page.goto(`/roles${search}`)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 /** The body scroll offset, used by the restored-URL assertions. */
@@ -202,10 +203,10 @@ test("measures the taller Users role rows without overlap or clipping", async ({
   // Load the table first so the page-side mock worker is serving requests
   // before we register the extra rows.
   await page.goto("/users")
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
   await seedUsers(page, 40)
   await page.goto("/users?pageSize=100")
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
   // 40 registered Users plus the three seeded Users.
   await expectLogicalRowCount(page, 43)
 
@@ -228,7 +229,7 @@ test("a shared or restored URL opens the body at the top", async ({ page }) => {
   // Page 2 of the 60-row list is a mid-list URL; the body must still open at
   // its top so the page's first result is visible.
   await page.goto("/roles?page=2&pageSize=30")
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
   await expectLogicalRowCount(page, 30)
 
   const firstLogicalRow = page.locator(
@@ -244,7 +245,7 @@ test("a shared or restored URL opens the body at the top", async ({ page }) => {
   await expect.poll(() => bodyScrollTop(page)).toBeGreaterThan(0)
 
   await page.reload()
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
   await expect(page).toHaveURL(/page=2/)
   await expect.poll(() => bodyScrollTop(page)).toBe(0)
   await expect(

@@ -1,9 +1,13 @@
 import path from "path"
-import { defineConfig, type Plugin } from "vite"
+import { defineConfig, loadEnv, type Plugin } from "vite"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
+import { federation } from "@module-federation/vite"
 
+import { shared } from "../../mf.shared.mjs"
 import { VENDOR_CODE_SPLITTING } from "./scripts/perf/vendor-groups.mjs"
+
+const DEFAULT_TASKS_REMOTE_ENTRY = "http://localhost:5174/remoteEntry.js"
 
 /**
  * Records which modules landed in each emitted chunk. `build.manifest` lists
@@ -34,42 +38,92 @@ function chunkReportPlugin(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss(), chunkReportPlugin()],
-  build: {
-    // Emit `.vite/manifest.json` so route-chunk separation, preloads, and the
-    // "no chunk requested at startup" contract can be verified from the
-    // production build rather than inferred from source imports.
-    manifest: true,
-    rolldownOptions: {
-      output: {
-        // Family vendor chunks, `$initial` only. Group definitions are shared
-        // with the verifier so the split and its gate cannot drift. See ADR-0017.
-        codeSplitting: VENDOR_CODE_SPLITTING,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_")
+  // The Remote URL is embedded at build time. CI builds without the variable
+  // must still succeed, so fall back to the documented local default rather
+  // than failing the build.
+  const tasksRemoteEntry =
+    process.env.VITE_REMOTE_TASKS_URL ??
+    env.VITE_REMOTE_TASKS_URL ??
+    DEFAULT_TASKS_REMOTE_ENTRY
+
+  return {
+    plugins: [
+      // Federation runs first: it must see the original module graph before
+      // React/Tailwind transform it. See the research notes on plugin order.
+      federation({
+        name: "host",
+        // The Host's own local container. It is same-origin and is not a
+        // Remote entry; `loaded-first` keeps the *tasks* entry off startup.
+        filename: "remoteEntry.js",
+        remotes: {
+          tasks: {
+            type: "module",
+            name: "tasks",
+            entry: tasksRemoteEntry,
+            entryGlobalName: "tasks",
+            shareScope: "default",
+          },
+        },
+        shared,
+        // CRITICAL: version-first (the default) preloads Remote entries at
+        // startup. loaded-first plus dynamic imports keeps the Remote lazy.
+        shareStrategy: "loaded-first",
+        hostInitInjectLocation: "html",
+        manifest: true,
+        dts: false,
+        dev: { remoteHmr: true },
+      }),
+      react(),
+      tailwindcss(),
+      chunkReportPlugin(),
+    ],
+    build: {
+      // Emit `.vite/manifest.json` so route-chunk separation, preloads, and
+      // the "no chunk requested at startup" contract can be verified from the
+      // production build rather than inferred from source imports.
+      manifest: true,
+      rolldownOptions: {
+        output: {
+          // Family vendor chunks, `$initial` only. Group definitions are shared
+          // with the verifier so the split and its gate cannot drift. See ADR-0017.
+          codeSplitting: VENDOR_CODE_SPLITTING,
+        },
       },
     },
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-      // MSW's browser build eagerly constructs a cookie jar backed by
-      // `tough-cookie` -> `tldts` (250 kB minified) even though the mock API
-      // never uses cookies. Alias it to an inert jar so the mock worker stays
-      // off the critical path. See `src/utils/stubs/tough-cookie.ts`.
-      "tough-cookie": path.resolve(
-        __dirname,
-        "./src/utils/stubs/tough-cookie.ts"
-      ),
-      // `simple-rest` imports axios even though this app passes the fetch
-      // client in `@/utils/http-client`. The stub satisfies module evaluation
-      // and throws if the unused default transport is ever called.
-      axios: path.resolve(__dirname, "./src/utils/stubs/axios.ts"),
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+        // MSW's browser build eagerly constructs a cookie jar backed by
+        // `tough-cookie` -> `tldts` (250 kB minified) even though the mock API
+        // never uses cookies. Alias it to an inert jar so the mock worker stays
+        // off the critical path. See `src/utils/stubs/tough-cookie.ts`.
+        "tough-cookie": path.resolve(
+          __dirname,
+          "./src/utils/stubs/tough-cookie.ts"
+        ),
+        // `simple-rest` imports axios even though this app passes the fetch
+        // client in `@/utils/http-client`. The stub satisfies module evaluation
+        // and throws if the unused default transport is ever called.
+        axios: path.resolve(__dirname, "./src/utils/stubs/axios.ts"),
+      },
+      // pnpm monorepo: `@workspace/ui` and `@workspace/shared-lib` are linked via
+      // symlink and each declares its own `react`/`react-dom`. Force a single
+      // instance so hooks dispatch against one React (avoids "invalid hook call").
+      // `react-i18next` is deduped too so linked packages share one provider
+      // context instead of resolving a second copy with no initialized instance.
+      dedupe: ["react", "react-dom", "react-i18next"],
     },
-    // pnpm monorepo: `@workspace/ui` and `@workspace/shared-lib` are linked via
-    // symlink and each declares its own `react`/`react-dom`. Force a single
-    // instance so hooks dispatch against one React (avoids "invalid hook call").
-    // `react-i18next` is deduped too so linked packages share one provider
-    // context instead of resolving a second copy with no initialized instance.
-    dedupe: ["react", "react-dom", "react-i18next"],
-  },
+    server: {
+      port: 5173,
+      strictPort: true,
+      // Remote asset URLs must point at the Host origin in dev.
+      origin: "http://localhost:5173",
+    },
+    preview: {
+      port: 4173,
+      strictPort: true,
+    },
+  }
 })

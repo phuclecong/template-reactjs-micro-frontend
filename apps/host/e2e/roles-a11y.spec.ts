@@ -7,12 +7,13 @@ import {
   scrollRowIntoView,
   seedRoles,
   tableRows,
+  waitForTable,
 } from "./helpers"
 
 async function openRoles(page: Page) {
   await page.getByRole("link", { name: "Roles" }).click()
   await expect(page).toHaveURL(/\/roles/)
-  await expect(page.getByRole("table")).toBeVisible()
+  await waitForTable(page)
 }
 
 async function loginAsAdmin(page: Page) {
@@ -157,7 +158,7 @@ test.describe("administrator", () => {
     // Enough Roles to need a second page; reload so the list refetches.
     await seedRoles(page, 23)
     await page.reload()
-    await expect(page.getByRole("table")).toBeVisible()
+    await waitForTable(page)
 
     const pagination = page.getByRole("navigation", { name: "Pagination" })
     const previous = pagination.getByRole("button", { name: "Previous page" })
