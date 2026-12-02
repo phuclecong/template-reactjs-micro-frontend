@@ -17,17 +17,6 @@ import { liveProvider } from "@/providers/live-provider"
 import { notificationProvider } from "@/providers/notification-provider"
 import { applyPersistedLocale } from "@/utils/i18n"
 
-declare global {
-  interface Window {
-    /**
-     * TEMPORARY (spike #3): the Host publishes its single QueryClient so the
-     * federated harness can prove the Remote resolves the same instance.
-     * Removed by ticket #7.
-     */
-    __HOST_QUERY_CLIENT__?: QueryClient
-  }
-}
-
 /**
  * Single Refine backbone (ADR-0002): every cross-cutting provider is wired
  * here — data, live, auth, access-control, notifications, i18n, and audit-log.
@@ -58,12 +47,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     applyPersistedLocale()
-    // TEMPORARY (spike #3): publish the Host client for the harness proof.
-    window.__HOST_QUERY_CLIENT__ = queryClient
-    return () => {
-      delete window.__HOST_QUERY_CLIENT__
-    }
-  }, [queryClient])
+  }, [])
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -6,6 +6,7 @@
     "NODE_ENV",
     "VITE_API_URL",
     "VITE_GOOGLE_CLIENT_ID",
+    "VITE_REMOTE_ADMIN_URL",
     "VITE_REMOTE_TASKS_URL"
   ],
   "tasks": {

@@ -56,19 +56,6 @@ export const routeLoaders = {
 
 export type RoutePath = keyof typeof routeLoaders
 
-/**
- * The tasks Remote's temporary harness page takes a Host-supplied prop, so it
- * gets its own typed loader rather than an entry in the no-prop local map.
- * The specifier is a string literal so the federation plugin can rewrite it;
- * nothing invokes this at module load, so no Remote entry is requested at
- * startup or while idle. Ticket #7 replaces this path with the real Tasks
- * pages and moves the loader into shared-lib's remote-loading helpers.
- */
-export const harnessPageLoader = () =>
-  import("tasks/HarnessPage").then((module) => ({
-    default: module.default,
-  }))
-
 export function isRoutePath(path: string): path is RoutePath {
   return Object.hasOwn(routeLoaders, path)
 }

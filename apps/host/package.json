@@ -32,6 +32,7 @@
     "@workspace/api": "workspace:*",
     "@workspace/date-utils": "workspace:*",
     "@workspace/observability": "workspace:*",
+    "@workspace/remote-contract": "workspace:*",
     "@workspace/shared-lib": "workspace:*",
     "@workspace/ui": "workspace:*",
     "axios": "^1.21.0",

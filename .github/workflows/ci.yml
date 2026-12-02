@@ -51,6 +51,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Verify built Remote manifests against the federation contract
+        run: pnpm --filter @workspace/remote-contract verify:manifests
+
       - name: Build both modes and verify no MSW chunk in real-backend build
         run: pnpm --filter host verify:real-build
 
