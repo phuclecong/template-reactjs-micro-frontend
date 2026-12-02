@@ -2,7 +2,7 @@
 
 Domain-agnostic UI primitives for the template dashboard. These are the
 lowest-level building blocks: they know nothing about Tasks, Users, or the
-dashboard, and they never import from `apps/web`.
+dashboard, and they never import from `apps/host`.
 
 ## Primitives
 
@@ -91,11 +91,11 @@ description?, confirmLabel, cancelLabel, tone?, loading?, onConfirm }`. It
 ## The boundary rule
 
 `packages/ui` must stay domain-agnostic: it **must not import from
-`apps/web`**. This is enforced by `no-restricted-imports` in
+`apps/host`**. This is enforced by `no-restricted-imports` in
 `packages/ui/eslint.config.js` (and by the fact that `@/` — the app alias —
 does not resolve here). Feature components that compose the primitives live in
-`apps/web/src/pages/<feature>/components`, and cross-cutting shell pieces in
-`apps/web/src/components`.
+`apps/host/src/pages/<feature>/components`, and cross-cutting shell pieces in
+`apps/host/src/components`.
 
 ## Adding a primitive
 

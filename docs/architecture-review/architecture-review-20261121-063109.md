@@ -30,9 +30,9 @@
 
 - `packages/shared-lib/src/hooks/url-table-state.ts` (310)
 - `packages/shared-lib/src/components/{combobox-filter,date-range-filter}.tsx`
-- `apps/web/src/features/roles/utils/{filters,url-state}.ts`
-- `apps/web/src/features/tasks/utils/{filters,url-state}.ts`
-- `apps/web/src/features/{roles,tasks,users}/components/*-filter-bar.tsx`
+- `apps/host/src/features/roles/utils/{filters,url-state}.ts`
+- `apps/host/src/features/tasks/utils/{filters,url-state}.ts`
+- `apps/host/src/features/{roles,tasks,users}/components/*-filter-bar.tsx`
 
 **Before**
 
@@ -88,8 +88,8 @@ One declaration per filter · one test file · Roles, Tasks, and Users bars cons
 
 **Files**
 
-- `apps/web/src/features/roles/components/roles-table.tsx` (482)
-- `apps/web/src/features/tasks/components/tasks-table.tsx` (458)
+- `apps/host/src/features/roles/components/roles-table.tsx` (482)
+- `apps/host/src/features/tasks/components/tasks-table.tsx` (458)
 - `packages/shared-lib/src/hooks/url-table-state.ts`
 - `packages/shared-lib/src/components/{table-grid,table-pagination}.tsx`
 
@@ -146,11 +146,11 @@ flowchart TB
 
 **Files**
 
-- `apps/web/src/features/users/components/users-table.tsx` (284)
-- `apps/web/src/features/users/components/users-filter-bar.tsx`
+- `apps/host/src/features/users/components/users-table.tsx` (284)
+- `apps/host/src/features/users/components/users-filter-bar.tsx`
 - `packages/shared-lib/src/hooks/use-table-state.ts` (206)
 - `packages/shared-lib/src/components/data-table.tsx` (108)
-- `apps/web/test/table-loading-skeleton.test.tsx`
+- `apps/host/test/table-loading-skeleton.test.tsx`
 
 **Before**
 
@@ -208,10 +208,10 @@ deleted: 314 lines · one URL convention · Users gains inline error + retry + `
 
 **Files**
 
-- `apps/web/src/features/roles/hooks/use-roles-bulk-actions.ts` (203)
-- `apps/web/src/features/tasks/hooks/use-task-bulk-actions.ts` (147)
-- `apps/web/src/features/{roles,tasks}/components/*-bulk-bar.tsx`
-- `apps/web/src/features/{roles,tasks}/components/*-bulk-edit-sheet.tsx`
+- `apps/host/src/features/roles/hooks/use-roles-bulk-actions.ts` (203)
+- `apps/host/src/features/tasks/hooks/use-task-bulk-actions.ts` (147)
+- `apps/host/src/features/{roles,tasks}/components/*-bulk-bar.tsx`
+- `apps/host/src/features/{roles,tasks}/components/*-bulk-edit-sheet.tsx`
 
 **Before**
 
@@ -270,7 +270,7 @@ One lifecycle · one failure vocabulary.
 - `packages/ui/src/lib/date.ts` (≈240)
 - `packages/date-utils/src/index.ts` (only parsing)
 - `packages/shared-lib/src/hooks/url-table-state.ts`
-- `apps/web/src/features/tasks/utils/{filters,task-schema}.ts`
+- `apps/host/src/features/tasks/utils/{filters,task-schema}.ts`
 
 **Before — a call crosses seven thin layers**
 
@@ -320,11 +320,11 @@ flowchart TB
 
 **Files**
 
-- `apps/web/src/utils/translations/en.ts` (353)
-- `apps/web/src/utils/translations/vi.ts`
-- `apps/web/src/utils/i18n.ts`
-- `apps/web/src/features/users/components/users-filter-bar.tsx:45`
-- `apps/web/src/features/{roles,tasks}/components/*.tsx`
+- `apps/host/src/utils/translations/en.ts` (353)
+- `apps/host/src/utils/translations/vi.ts`
+- `apps/host/src/utils/i18n.ts`
+- `apps/host/src/features/users/components/users-filter-bar.tsx:45`
+- `apps/host/src/features/{roles,tasks}/components/*.tsx`
 
 **Before**
 
@@ -376,10 +376,10 @@ flowchart LR
 **Files**
 
 - `packages/api/src/data-handlers.ts` · `service.ts` · `collections.ts`
-- `apps/web/src/providers/access-control-provider.ts`
-- `apps/web/src/features/roles/utils/index.ts`
-- `apps/web/src/features/users/components/users-table.tsx`
-- `apps/web/src/features/tasks/hooks/use-task-rows.ts`
+- `apps/host/src/providers/access-control-provider.ts`
+- `apps/host/src/features/roles/utils/index.ts`
+- `apps/host/src/features/users/components/users-table.tsx`
+- `apps/host/src/features/tasks/hooks/use-task-rows.ts`
 
 **Before**
 
@@ -468,7 +468,7 @@ Independent re-derivation on 2026-11-21. The analysis above is preserved as writ
 - One production consumer each; `DataTable` also has one direct test consumer.
 - Users has no error branch and no retry (`isError`/`refetch` never referenced) and uses a bare `<p>` empty state instead of `EmptyList`.
 - The Users filter bar uses scalar props, not the `CrudFilter[]` contract, so unification needs an internal prop-contract rewrite. Server pagination and the API already fit; no endpoint or OpenAPI change.
-- Tests needing change: `apps/web/test/table-loading-skeleton.test.tsx` (delete/retarget), `apps/web/test/users-filter-bar.test.tsx` (only if the bar contract changes), and the `roleId=` assertions in `apps/web/e2e/users.spec.ts` must stay green.
+- Tests needing change: `apps/host/test/table-loading-skeleton.test.tsx` (delete/retarget), `apps/host/test/users-filter-bar.test.tsx` (only if the bar contract changes), and the `roleId=` assertions in `apps/host/e2e/users.spec.ts` must stay green.
 
 ### Candidate 4 — confirmed
 

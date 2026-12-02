@@ -28,7 +28,7 @@ survives as theme rather than as edits scattered through every file.
 
 ## Consequences
 
-- Additions run from `packages/ui` with `style: "base-nova"`. The `apps/web`
+- Additions run from `packages/ui` with `style: "base-nova"`. The `apps/host`
   `components.json` mirrors the aliases for CLI resolution and must stay in sync.
 - Primitives import `cn` from the `cn` package, because that is what the registry
   emits; `packages/ui/src/lib/utils.ts` stays as the configured alias and

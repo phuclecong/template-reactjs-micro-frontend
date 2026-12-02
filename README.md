@@ -14,7 +14,7 @@ accessibility, and a full test harness (Vitest + Playwright + Storybook).
 
 ```bash
 ├── apps/
-│   └── web/                  # Refine + React Router 7 app (Vite SPA)
+│   └── host/                 # The Host: Refine + React Router 7 (Vite SPA)
 ├── packages/
 │   ├── ui/                   # Shared shadcn/ui components + Storybook
 │   ├── shared-lib/           # Shared table shell (React Router-coupled), bulk-action lifecycle, URL/filter helpers + controls
@@ -55,8 +55,8 @@ pnpm dev
 | Command                | Description                                 |
 | ---------------------- | ------------------------------------------- |
 | `pnpm install`         | Install dependencies for all workspaces.    |
-| `pnpm dev`             | Start the `apps/web` Vite dev server.       |
-| `pnpm build`           | Build `apps/web` for production.            |
+| `pnpm dev`             | Start the `apps/host` Vite dev server.       |
+| `pnpm build`           | Build `apps/host` for production.            |
 | `pnpm lint`            | Run linting across the monorepo.            |
 | `pnpm typecheck`       | Run type-checking across the monorepo.      |
 | `pnpm test`            | Run Vitest unit tests.                      |
@@ -68,11 +68,11 @@ pnpm dev
 | `pnpm perf`            | Run the performance budgets.                |
 | `pnpm view-openapi`    | View the OpenAPI 3.0 contract.              |
 
-## The app
+## The Host
 
-[`apps/web`](./apps/web/) is the user-facing SPA: a live Task summary plus
-Tasks, Users, Roles, Profile, and Settings pages. See
-[`apps/web/README.md`](./apps/web/README.md) for its layout, routing, auth,
+[`apps/host`](./apps/host/) is the Host: the user-facing SPA with a live Task
+summary plus Tasks, Users, Roles, Profile, and Settings pages. See
+[`apps/host/README.md`](./apps/host/README.md) for its layout, routing, auth,
 i18n, live updates, and command reference.
 
 ## Design system

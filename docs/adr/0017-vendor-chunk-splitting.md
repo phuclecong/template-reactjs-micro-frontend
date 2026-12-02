@@ -20,7 +20,7 @@ Splitting vendor code does not reduce cold-start bytes or LCP. The measured `/ta
 
 ## Consequences
 
-- The group definitions live in `apps/web/scripts/perf/vendor-groups.mjs` and are consumed by `vite.config.ts`; `scripts/perf/verify-real-build.mjs` asserts the emitted chunk boundaries from a `dist/.vite/chunk-report.json` produced at build time.
+- The group definitions live in `apps/host/scripts/perf/vendor-groups.mjs` and are consumed by `vite.config.ts`; `scripts/perf/verify-real-build.mjs` asserts the emitted chunk boundaries from a `dist/.vite/chunk-report.json` produced at build time.
 - Initial vendor scripts increase from none to seven chunks. Vite module-preloads the entry's static imports, so they download in parallel; the acceptance tolerance is a 2% increase in per-route aggregate JS transfer.
 - Vendor chunks are shared by route chunks, so route-specific vendor code must not be hoisted. Every group carries `$initial`, and the gate asserts that `date-fns`, `react-day-picker`, and `@tanstack/react-table` are outside the initial closure.
 - Per-route byte budgets are restored and re-ratcheted as part of the change; the `"*": 500,000` drift is corrected to the documented 300,000 B default, so the split's byte delta is not absorbed by a loose ceiling.

@@ -144,7 +144,7 @@ Tokens are mock bearer tokens (prefixed `mock.`) that round-trip the user id and
 
 ## API surface
 
-In the browser mock, handlers are mounted under `/api` (the `apps/web` default
+In the browser mock, handlers are mounted under `/api` (the `apps/host` default
 when `VITE_API_URL` is unset). The OpenAPI `servers` entry advertises
 `/api/v1` for the real backend. All routes use bearer auth unless noted.
 

@@ -38,7 +38,7 @@ describe("vendor group matching", () => {
   })
 
   it("returns null for first-party and virtual modules", () => {
-    expect(packageNameOf("/repo/apps/web/src/App.tsx")).toBeNull()
+    expect(packageNameOf("/repo/apps/host/src/App.tsx")).toBeNull()
     expect(packageNameOf("\0commonjsHelpers.js")).toBeNull()
   })
 
@@ -85,7 +85,7 @@ describe("chunk boundary lookup", () => {
 
   const report = {
     "assets/index-abc.js": [
-      "/repo/apps/web/src/main.tsx",
+      "/repo/apps/host/src/main.tsx",
       "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js",
     ],
     "assets/vendor-react-def.js": [
@@ -124,7 +124,7 @@ describe("chunk boundary lookup", () => {
 
 function vendorReport() {
   return {
-    "assets/index-abc.js": ["/repo/apps/web/src/main.tsx"],
+    "assets/index-abc.js": ["/repo/apps/host/src/main.tsx"],
     "assets/vendor-react-a.js": [
       "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js",
     ],
@@ -248,7 +248,7 @@ describe("chunk boundary assertions", () => {
   it("rejects vendor modules inside the entry chunk", () => {
     const report = vendorReport()
     report["assets/index-abc.js"] = [
-      "/repo/apps/web/src/main.tsx",
+      "/repo/apps/host/src/main.tsx",
       "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js",
     ]
 
@@ -307,11 +307,11 @@ describe("initial closure assertions", () => {
   }
 
   const report = {
-    "assets/index-abc.js": ["/repo/apps/web/src/main.tsx"],
+    "assets/index-abc.js": ["/repo/apps/host/src/main.tsx"],
     "assets/vendor-react-abc.js": [
       "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js",
     ],
-    "assets/tasks-123.js": ["/repo/apps/web/src/routes/tasks.tsx"],
+    "assets/tasks-123.js": ["/repo/apps/host/src/routes/tasks.tsx"],
     "assets/date-abc.js": [
       "/repo/node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/index.js",
     ],
@@ -331,7 +331,7 @@ describe("initial closure assertions", () => {
     const leaked = {
       ...report,
       "assets/index-abc.js": [
-        "/repo/apps/web/src/main.tsx",
+        "/repo/apps/host/src/main.tsx",
         "/repo/packages/shared-lib/src/components/index.ts",
       ],
     }
@@ -345,7 +345,7 @@ describe("initial closure assertions", () => {
     const direct = {
       ...report,
       "assets/index-abc.js": [
-        "/repo/apps/web/src/main.tsx",
+        "/repo/apps/host/src/main.tsx",
         "/repo/packages/shared-lib/src/components/table-page-layout.tsx",
       ],
     }

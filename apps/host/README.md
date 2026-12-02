@@ -1,6 +1,7 @@
-# `web` — the Refine + React Router app
+# `host` — the Host application
 
-The user-facing app: an authenticated dashboard with Dashboard, Tasks, Users,
+The Host: the user-facing SPA built on Refine + React Router, with an
+authenticated dashboard featuring Dashboard, Tasks, Users,
 Roles, Profile, and Settings pages. Domain-specific code (Dashboard, Tasks,
 Users, Roles, Profile, auth, settings) lives here. It may import from the four
 workspace packages, but never the reverse:
@@ -8,7 +9,7 @@ workspace packages, but never the reverse:
 | Package                 | What it owns                                                                                                                                                                                                                      |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@workspace/ui`         | Presentational primitives (Button, Dialog, Field, Sidebar, …)                                                                                                                                                                     |
-| `@workspace/shared-lib` | Shared table and write infra: React Router-coupled `useTableShell`, `createTableUrlAdapter`, the bulk-action lifecycle (`useBulkActions`, `useClearIntent`), table parts. It has no domain knowledge and never imports `apps/web` |
+| `@workspace/shared-lib` | Shared table and write infra: React Router-coupled `useTableShell`, `createTableUrlAdapter`, the bulk-action lifecycle (`useBulkActions`, `useClearIntent`), table parts. It has no domain knowledge and never imports `apps/host` |
 | `@workspace/api`        | The OpenAPI contract, zod schemas, and the MSW-backed mock API                                                                                                                                                                    |
 | `@workspace/date-utils` | Dependency-free local-day ↔ UTC-instant helpers shared by the API, UI, and URL/filter adapters (ADR-0007)                                                                                                                         |
 
@@ -153,10 +154,10 @@ Run from the repo root with `--filter`:
 
 | Command                       | What it does                |
 | ----------------------------- | --------------------------- |
-| `pnpm --filter web dev`       | Start the Vite dev server   |
-| `pnpm --filter web build`     | Production build            |
-| `pnpm --filter web typecheck` | `tsc -b`                    |
-| `pnpm --filter web lint`      | ESLint                      |
-| `pnpm --filter web format`    | Prettier                    |
-| `pnpm --filter web test`      | Vitest unit tests           |
-| `pnpm --filter web test:e2e`  | Playwright end-to-end tests |
+| `pnpm --filter host dev`       | Start the Vite dev server   |
+| `pnpm --filter host build`     | Production build            |
+| `pnpm --filter host typecheck` | `tsc -b`                    |
+| `pnpm --filter host lint`      | ESLint                      |
+| `pnpm --filter host format`    | Prettier                    |
+| `pnpm --filter host test`      | Vitest unit tests           |
+| `pnpm --filter host test:e2e`  | Playwright end-to-end tests |
