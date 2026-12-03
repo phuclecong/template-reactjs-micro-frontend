@@ -3,12 +3,35 @@ import { defineConfig, loadEnv, type Plugin } from "vite"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { federation } from "@module-federation/vite"
-import { sharedDependencies } from "@workspace/remote-contract"
+import { SHARED_DEPENDENCIES } from "@workspace/remote-contract"
 
 import { VENDOR_CODE_SPLITTING } from "./scripts/perf/vendor-groups.mjs"
 
 const DEFAULT_TASKS_REMOTE_ENTRY = "http://localhost:5174/remoteEntry.js"
 const DEFAULT_ADMIN_REMOTE_ENTRY = "http://localhost:5175/remoteEntry.js"
+
+/**
+ * Resolves a Remote entry URL. Local development and CI may rely on the
+ * localhost fallback, but a deployed Host that silently points at localhost
+ * loads no Remote at all, so a production build with the variable unset logs a
+ * loud warning naming the variable to set.
+ */
+function remoteEntryFor(
+  variable: string,
+  configured: string | undefined,
+  fallback: string,
+  mode: string
+): string {
+  if (configured) return configured
+  if (mode === "production") {
+    console.warn(
+      `[module-federation] ${variable} is unset. This production build will ` +
+        `load the Remote from ${fallback}. Deployed Host builds must set ` +
+        `${variable}.`
+    )
+  }
+  return fallback
+}
 
 /**
  * Records which modules landed in each emitted chunk. `build.manifest` lists
@@ -41,17 +64,22 @@ function chunkReportPlugin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_")
-  // The Remote URL is embedded at build time. CI builds without the variable
-  // must still succeed, so fall back to the documented local default rather
-  // than failing the build.
-  const tasksRemoteEntry =
-    process.env.VITE_REMOTE_TASKS_URL ??
-    env.VITE_REMOTE_TASKS_URL ??
-    DEFAULT_TASKS_REMOTE_ENTRY
-  const adminRemoteEntry =
-    process.env.VITE_REMOTE_ADMIN_URL ??
-    env.VITE_REMOTE_ADMIN_URL ??
-    DEFAULT_ADMIN_REMOTE_ENTRY
+  // The Remote URL is embedded at build time. Local and CI builds without the
+  // variable fall back to the documented localhost default; a production build
+  // with the variable unset warns because that bundle cannot reach a deployed
+  // Remote.
+  const tasksRemoteEntry = remoteEntryFor(
+    "VITE_REMOTE_TASKS_URL",
+    process.env.VITE_REMOTE_TASKS_URL ?? env.VITE_REMOTE_TASKS_URL,
+    DEFAULT_TASKS_REMOTE_ENTRY,
+    mode
+  )
+  const adminRemoteEntry = remoteEntryFor(
+    "VITE_REMOTE_ADMIN_URL",
+    process.env.VITE_REMOTE_ADMIN_URL ?? env.VITE_REMOTE_ADMIN_URL,
+    DEFAULT_ADMIN_REMOTE_ENTRY,
+    mode
+  )
 
   return {
     plugins: [
@@ -80,7 +108,7 @@ export default defineConfig(({ mode }) => {
             shareScope: "default",
           },
         },
-        shared: sharedDependencies(),
+        shared: SHARED_DEPENDENCIES,
         // CRITICAL: version-first (the default) preloads Remote entries at
         // startup. loaded-first plus dynamic imports keeps the Remote lazy.
         shareStrategy: "loaded-first",

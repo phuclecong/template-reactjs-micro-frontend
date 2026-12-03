@@ -2,15 +2,15 @@ import type { TFunction } from "i18next"
 import { roleStatusSchema, type RoleStatus } from "@workspace/api/schemas"
 import {
   createTableUrlAdapter,
-  type EnumOption,
   type TableUrlState,
-} from "@workspace/shared-lib/hooks"
+} from "@workspace/shared-lib/hooks/url-table-state"
+import type { EnumOption } from "@workspace/shared-lib/hooks/use-enums"
 import {
   dateRangeText,
   filterValueLabels,
   type DateRangeTextCopy,
   type TableFilterDescriptor,
-} from "@workspace/shared-lib/utils"
+} from "@workspace/shared-lib/utils/table-filters"
 
 import type { RoleFilterKey, RoleFilterValues } from "./filters"
 

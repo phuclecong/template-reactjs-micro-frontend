@@ -1,3 +1,7 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
 import { describe, expect, it } from "vitest"
 
 import {
@@ -5,6 +9,7 @@ import {
   assertInitialClosure,
   assertNoDuplicateModules,
   assertSharedSingletons,
+  discoverRemoteApps,
   findDuplicateModules,
   findEntryChunk,
   findMswManifestEntries,
@@ -13,6 +18,7 @@ import {
   findOversizedChunks,
   findReferencedScripts,
   findVendorModules,
+  MATERIALIZED_SHARED_DEPENDENCIES,
   sharedNamesFromSource,
 } from "../scripts/perf/verify-real-build.mjs"
 import {
@@ -80,11 +86,13 @@ describe("shared singleton assertions", () => {
     return {
       app,
       manifest: {
-        shared: sharedNames.map((name) => ({
-          name,
-          singleton: true,
-          version,
-        })),
+        shared: [...sharedNames, ...MATERIALIZED_SHARED_DEPENDENCIES].map(
+          (name) => ({
+            name,
+            singleton: true,
+            version,
+          })
+        ),
         remotes: [],
         ...extra,
       },
@@ -148,6 +156,22 @@ describe("shared singleton assertions", () => {
         sharedNames
       )
     ).toThrow(/shared dependency "react" has version skew/)
+  })
+
+  it("requires the plugin-materialised react-dom/client singleton", () => {
+    expect(MATERIALIZED_SHARED_DEPENDENCIES).toEqual([
+      "react/jsx-runtime",
+      "react-dom/client",
+    ])
+
+    const tasks = app("tasks")
+    tasks.manifest.shared = tasks.manifest.shared.filter(
+      (entry: { name: string }) => entry.name !== "react-dom/client"
+    )
+
+    expect(() =>
+      assertSharedSingletons([app("host"), tasks], sharedNames)
+    ).toThrow(/materialised shared dependency "react-dom\/client" is not declared/)
   })
 
   it("rejects a Remote that declares its own remotes", () => {
@@ -517,5 +541,42 @@ describe("real-backend build assertion", () => {
     expect(
       findMswReferencesInHtml('<script src="/assets/index-abc.js"></script>')
     ).toEqual([])
+  })
+})
+
+describe("discoverRemoteApps", () => {
+  it("discovers Module Federation apps except the Host", () => {
+    const root = mkdtempSync(join(tmpdir(), "mf-discover-"))
+    const writeApp = (dir: string, manifest: Record<string, unknown>) => {
+      mkdirSync(join(root, "apps", dir), { recursive: true })
+      writeFileSync(
+        join(root, "apps", dir, "package.json"),
+        JSON.stringify(manifest)
+      )
+    }
+
+    try {
+      writeApp("host", {
+        name: "host",
+        devDependencies: { "@module-federation/vite": "1.25.2" },
+      })
+      writeApp("tasks", {
+        name: "tasks",
+        dependencies: { "@module-federation/vite": "1.25.2" },
+      })
+      writeApp("admin", {
+        name: "admin",
+        devDependencies: { "@module-federation/vite": "1.25.2" },
+      })
+      writeApp("docs", { name: "docs" })
+
+      expect(discoverRemoteApps(root)).toEqual(["admin", "tasks"])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it("finds the repository's current Remotes without a hardcoded list", () => {
+    expect(discoverRemoteApps()).toEqual(["admin", "tasks"])
   })
 })

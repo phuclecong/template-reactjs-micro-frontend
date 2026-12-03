@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Serves the three production builds composed, with the same SPA-fallback,
-// caching, and CORS semantics as apps/*/vercel.json:
+// Serves the production builds composed, with the same SPA-fallback, caching,
+// and CORS semantics as apps/*/vercel.json. The apps and ports are discovered
+// from `apps/*` (the Host is named `host`; Remotes depend on
+// `@module-federation/vite`), so adding a Remote needs no edit here:
 //
 //   Host   http://localhost:4173  apps/host/dist   SPA fallback, no CORS
 //   tasks  http://localhost:4174  apps/tasks/dist  no fallback, Host CORS
@@ -15,7 +17,13 @@
 // Then `pnpm serve:composed`. Dependency-free by design: Node built-ins only.
 
 import { createServer } from "node:http"
-import { existsSync, statSync, createReadStream } from "node:fs"
+import {
+  createReadStream,
+  existsSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+} from "node:fs"
 import { extname, join, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
@@ -30,29 +38,67 @@ export const FEDERATION_ENTRY_PATHS = new Set([
   "/mf-stats.json",
 ])
 
-export const DEFAULT_APPS = [
-  {
-    name: "host",
-    port: 4173,
-    dist: join(REPO_ROOT, "apps/host/dist"),
-    spa: true,
-    cors: false,
-  },
-  {
-    name: "tasks",
-    port: 4174,
-    dist: join(REPO_ROOT, "apps/tasks/dist"),
-    spa: false,
-    cors: true,
-  },
-  {
-    name: "admin",
-    port: 4175,
-    dist: join(REPO_ROOT, "apps/admin/dist"),
-    spa: false,
-    cors: true,
-  },
-]
+/** Reads the `preview.port` from a Vite config without executing it. */
+export function previewPortFromConfig(source) {
+  const match = source.match(/preview\s*:\s*\{[\s\S]*?\bport\s*:\s*(\d+)/)
+  return match ? Number(match[1]) : null
+}
+
+/**
+ * Discovers the composed apps from `apps/*`: the Host is the app named `host`
+ * (SPA fallback, no CORS); every other app that depends on
+ * `@module-federation/vite` is a Remote (no fallback, Host CORS). Ports come
+ * from each app's `preview.port`. Adding a Remote therefore does not require
+ * editing this file.
+ */
+export function discoverApps(repoRoot = REPO_ROOT) {
+  const appsDir = join(repoRoot, "apps")
+  const apps = []
+
+  for (const entry of readdirSync(appsDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+
+    const dir = join(appsDir, entry.name)
+    const packagePath = join(dir, "package.json")
+    const configPath = join(dir, "vite.config.ts")
+    if (!existsSync(packagePath) || !existsSync(configPath)) continue
+
+    const manifest = JSON.parse(readFileSync(packagePath, "utf8"))
+    const dependencies = {
+      ...manifest.dependencies,
+      ...manifest.devDependencies,
+    }
+    const isHost = manifest.name === "host"
+    if (!isHost && !dependencies["@module-federation/vite"]) continue
+
+    const port = previewPortFromConfig(readFileSync(configPath, "utf8"))
+    if (port === null) {
+      throw new Error(
+        `Could not read preview.port from ${configPath}; every composed app needs a preview port.`
+      )
+    }
+
+    apps.push({
+      name: manifest.name,
+      port,
+      dist: join(dir, "dist"),
+      spa: isHost,
+      cors: !isHost,
+    })
+  }
+
+  if (!apps.some((app) => app.spa)) {
+    throw new Error(
+      `No Host app found under ${appsDir}; expected an app named "host".`
+    )
+  }
+
+  return apps.sort(
+    (a, b) => Number(b.spa) - Number(a.spa) || a.port - b.port
+  )
+}
+
+export const DEFAULT_APPS = discoverApps()
 
 const CACHE_NO_CACHE = "no-cache, must-revalidate, max-age=0"
 const CACHE_IMMUTABLE = "public, max-age=31536000, immutable"
@@ -148,10 +194,6 @@ export function resolveRequestFile({ pathname, distDir, spa }) {
   return { status: 404 }
 }
 
-function sendHeadThenBody(response, status, headers) {
-  response.writeHead(status, headers)
-}
-
 function handleRequest(app, options, request, response) {
   const url = new URL(request.url ?? "/", "http://localhost")
   const pathname = url.pathname
@@ -183,14 +225,14 @@ function handleRequest(app, options, request, response) {
   if (status !== 200 || !file) {
     headers["Content-Type"] = "text/plain; charset=utf-8"
     headers["Content-Length"] = String(Buffer.byteLength("Not Found"))
-    sendHeadThenBody(response, status, headers)
+    response.writeHead(status, headers)
     response.end(request.method === "HEAD" ? undefined : "Not Found")
     return
   }
 
   headers["Content-Type"] = contentTypeFor(file)
   headers["Content-Length"] = String(statSync(file).size)
-  sendHeadThenBody(response, 200, headers)
+  response.writeHead(200, headers)
 
   if (request.method === "HEAD") {
     response.end()
@@ -230,16 +272,21 @@ export function assertBuildsExist(apps) {
   if (missing.length === 0) return
 
   const lines = missing.map((app) => `  ${app.name}: ${app.dist}`)
+  const remoteEnv = apps
+    .filter((app) => !app.spa)
+    .map(
+      (app) =>
+        `  VITE_REMOTE_${app.name.replace(/[^a-zA-Z0-9]/g, "_").toUpperCase()}_URL=http://localhost:${app.port}/remoteEntry.js \\`
+    )
   throw new Error(
     [
       "Missing build output for the composed preview:",
       ...lines,
       "",
-      "Build all three apps first, with the Remote entry URLs pointing at the",
+      "Build all apps first, with the Remote entry URLs pointing at the",
       "composed preview ports:",
       "",
-      "  VITE_REMOTE_TASKS_URL=http://localhost:4174/remoteEntry.js \\",
-      "  VITE_REMOTE_ADMIN_URL=http://localhost:4175/remoteEntry.js \\",
+      ...remoteEnv,
       "  pnpm build",
     ].join("\n")
   )

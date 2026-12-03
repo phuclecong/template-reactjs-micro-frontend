@@ -8,8 +8,8 @@ import type { TaskRecord } from "@workspace/api/schemas"
 import {
   ComboboxFilter,
   type FilterOption,
-} from "@workspace/shared-lib/components"
-import { useEnums } from "@workspace/shared-lib/hooks"
+} from "@workspace/shared-lib/components/combobox-filter"
+import { useEnums } from "@workspace/shared-lib/hooks/use-enums"
 import { Button } from "@workspace/ui/components/button"
 import { DatePicker } from "@workspace/ui/components/date-picker"
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field"

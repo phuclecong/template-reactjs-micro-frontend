@@ -60,6 +60,10 @@ expose graph and run before the page paints.
 @import "tailwindcss/utilities.css" layer(remote-utilities);
 
 @source "../**/*.{ts,tsx}";
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
+@source "../../../../packages/shared-lib/src/**/*.{ts,tsx}";
+@source "../../../../packages/date-utils/src/**/*.{ts,tsx}";
+@source "../../../../packages/api/src/**/*.{ts,tsx}";
 ```
 
 - `@workspace/ui/theme.css` maps the Host's CSS variables to Tailwind names;
@@ -70,8 +74,12 @@ expose graph and run before the page paints.
 - Utilities are emitted into the `remote-utilities` layer, which the Host's
   `globals.css` orders below its own `utilities`. This keeps a Remote rule such
   as `.hidden` from beating a Host `md:block` on the shell.
-- `@source` scans only this Remote's sources, so the stylesheet carries only the
-  utilities the Remote uses.
+- `@source` scans this Remote's sources **and the shared packages it renders**
+  (`packages/ui`, `packages/shared-lib`, `packages/date-utils`, `packages/api`).
+  Without those globs, classes used only by shared components (for example
+  `aria-invalid`, `data-open`, focus rings, and `peer-` variants) would be
+  missing from the Remote stylesheet. The Host's `@source not` exclusions for
+  tests/specs/stories and Storybook-only primitives are mirrored.
 
 The expose graph imports this stylesheet, so the federation preload helper
 associates it with the expose and waits for it before executing the page.

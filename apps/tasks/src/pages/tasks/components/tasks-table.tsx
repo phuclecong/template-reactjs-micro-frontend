@@ -3,12 +3,11 @@ import { useTranslation } from "react-i18next"
 import { useCan } from "@refinedev/core"
 import type { ColumnDef, Row } from "@tanstack/react-table"
 import type { TaskRecord } from "@workspace/api/schemas"
-import {
-  createSelectionColumn,
-  TablePageLayout,
-  TableShellView,
-} from "@workspace/shared-lib/components"
-import { useDialog, useTableShell } from "@workspace/shared-lib/hooks"
+import { createSelectionColumn } from "@workspace/shared-lib/components/selection-column"
+import { TablePageLayout } from "@workspace/shared-lib/components/table-page-layout"
+import { TableShellView } from "@workspace/shared-lib/components/table-shell-view"
+import { useDialog } from "@workspace/shared-lib/hooks/use-dialog"
+import { useTableShell } from "@workspace/shared-lib/hooks/use-table-shell"
 import { Button } from "@workspace/ui/components/button"
 import {
   Tooltip,

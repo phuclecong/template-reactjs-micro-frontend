@@ -121,7 +121,33 @@ export const SHARED_DEPENDENCIES = {
   },
 } as const satisfies Record<string, SharedDependency>
 
-/** Returns the shared-dependency definition for a Vite `federation()` block. */
-export function sharedDependencies(): Record<string, SharedDependency> {
-  return SHARED_DEPENDENCIES
+export interface RemoteFederationOptions {
+  name: RemoteName
+  filename: "remoteEntry.js"
+  exposes: Record<string, ExposeFile>
+  shared: typeof SHARED_DEPENDENCIES
+  manifest: true
+  dts: false
+  dev: { remoteHmr: true }
+}
+
+/**
+ * The Federation options shared by every Remote producer. Keeping them here
+ * stops the two Remote Vite configs from drifting on the share block, stable
+ * entry filename, manifest flag, or HMR setting. The Host builds its own
+ * options because it also declares `remotes` and `shareStrategy`.
+ */
+export function remoteFederationOptions(
+  name: RemoteName,
+  exposes: Record<string, ExposeFile>
+): RemoteFederationOptions {
+  return {
+    name,
+    filename: "remoteEntry.js",
+    exposes,
+    shared: SHARED_DEPENDENCIES,
+    manifest: true,
+    dts: false,
+    dev: { remoteHmr: true },
+  }
 }

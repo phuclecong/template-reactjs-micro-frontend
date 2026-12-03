@@ -3,26 +3,26 @@ import { defineConfig } from "vite"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { federation } from "@module-federation/vite"
-import { defineExposes, sharedDependencies } from "@workspace/remote-contract"
+import {
+  defineExposes,
+  remoteFederationOptions,
+} from "@workspace/remote-contract"
 
 // Tasks Remote. It exposes page components to the Host; it never owns the
 // router, providers, QueryClient, or the app shell. `federation()` runs first
 // so it sees the original module graph before the React/Tailwind plugins.
 export default defineConfig({
   plugins: [
-    federation({
-      name: "tasks",
-      filename: "remoteEntry.js",
-      // The contract makes a missing, extra, or renamed expose a type error.
-      exposes: defineExposes("tasks", {
-        "./TasksPage": { import: "./src/exposed/tasks-page.tsx" },
-        "./DashboardPage": { import: "./src/exposed/dashboard-page.tsx" },
-      }),
-      shared: sharedDependencies(),
-      manifest: true,
-      dts: false,
-      dev: { remoteHmr: true },
-    }),
+    federation(
+      remoteFederationOptions(
+        "tasks",
+        // The contract makes a missing, extra, or renamed expose a type error.
+        defineExposes("tasks", {
+          "./TasksPage": { import: "./src/exposed/tasks-page.tsx" },
+          "./DashboardPage": { import: "./src/exposed/dashboard-page.tsx" },
+        })
+      )
+    ),
     react(),
     tailwindcss(),
   ],

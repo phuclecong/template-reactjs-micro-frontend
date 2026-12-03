@@ -1,5 +1,7 @@
 import type { AnyComponent } from "@workspace/shared-lib/utils/lazy-with-retry"
 
+import { observeFederationVersionMismatches } from "@/utils/federation-version-observer"
+
 /**
  * Loose component bound: a Remote route may take props (the Dashboard takes
  * the Host's `liveStatus`), so the map cannot require `ComponentType<{}>`.
@@ -38,30 +40,34 @@ export const routeLoaders = {
   // Remote entry; nothing imports it at module evaluation. `DashboardRoute`
   // supplies the `liveStatus` prop.
   "/dashboard": () =>
-    import("tasks/DashboardPage").then((module) => ({
-      default: module.default,
-    })),
+    import("tasks/DashboardPage").then((module) => {
+      observeFederationVersionMismatches("tasks")
+      return { default: module.default }
+    }),
   // Remote route: the specifier is a literal so the federation plugin can
   // analyze it. `prefetchRoute` calls this same loader, so intent warms the
   // Remote entry; nothing imports it at module evaluation.
   "/tasks": () =>
-    import("tasks/TasksPage").then((module) => ({
-      default: module.default,
-    })),
+    import("tasks/TasksPage").then((module) => {
+      observeFederationVersionMismatches("tasks")
+      return { default: module.default }
+    }),
   // Remote route: the specifier is a literal so the federation plugin can
   // analyze it. `prefetchRoute` calls this same loader, so intent warms the
   // admin Remote entry; nothing imports it at module evaluation.
   "/users": () =>
-    import("admin/UsersPage").then((module) => ({
-      default: module.default,
-    })),
+    import("admin/UsersPage").then((module) => {
+      observeFederationVersionMismatches("admin")
+      return { default: module.default }
+    }),
   // Remote route: the specifier is a literal so the federation plugin can
   // analyze it. `prefetchRoute` calls this same loader, so intent warms the
   // admin Remote entry; nothing imports it at module evaluation.
   "/roles": () =>
-    import("admin/RolesPage").then((module) => ({
-      default: module.default,
-    })),
+    import("admin/RolesPage").then((module) => {
+      observeFederationVersionMismatches("admin")
+      return { default: module.default }
+    }),
   "/settings": () =>
     import("@/routes/settings").then((module) => ({
       default: module.SettingsPage,

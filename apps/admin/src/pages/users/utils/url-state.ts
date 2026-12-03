@@ -1,10 +1,10 @@
 import type { CrudFilter } from "@refinedev/core"
 import {
   createTableUrlAdapter,
-  type TableUrlFilterDescriptor,
   type TableUrlState,
-} from "@workspace/shared-lib/hooks"
-import { fromCrud, toCrud } from "@workspace/shared-lib/utils"
+} from "@workspace/shared-lib/hooks/url-table-state"
+import { fromCrud, toCrud } from "@workspace/shared-lib/utils/table-filters"
+import type { TableUrlFilterDescriptor } from "@workspace/shared-lib/utils/table-url-descriptors"
 
 /** Default sort, matching the table's designed order. */
 export const USERS_DEFAULT_SORT_FIELD = "name"

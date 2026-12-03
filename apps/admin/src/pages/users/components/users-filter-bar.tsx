@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next"
 import {
   ComboboxFilter,
-  FilterBar,
   type FilterOption,
-} from "@workspace/shared-lib/components"
+} from "@workspace/shared-lib/components/combobox-filter"
+import { FilterBar } from "@workspace/shared-lib/components/filter-bar"
 import { Input } from "@workspace/ui/components/input"
 import { Button } from "@workspace/ui/components/button"
 

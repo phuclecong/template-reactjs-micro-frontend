@@ -3,9 +3,10 @@
  *
  * This file owns the mapping from the app's token variables (`--primary`,
  * `--background`, ...) to Tailwind's theme namespaces, the dark-mode variant,
- * and the animation theme. It deliberately contains NO token values: the Host
- * defines `:root` / `.dark` values, preflight, and the unlayered deviation
- * layer in its own `globals.css`.
+ * the animation theme, and the structural zero-radius mappings. It contains no
+ * palette token *values*: the Host defines the `:root` / `.dark` values,
+ * preflight, and the unlayered deviation layer in its own `globals.css`.
+ * See ADR-0009 for why visual deviation may live only in that Host layer.
  *
  * Remotes import this contract plus Tailwind's utilities layer only, so a
  * Remote can use `bg-primary` / `text-primary-foreground` and pick up the

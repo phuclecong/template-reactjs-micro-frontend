@@ -1,5 +1,5 @@
 import type { components } from "@workspace/api/contract"
-import { useBulkActions } from "@workspace/shared-lib/hooks"
+import { useBulkActions } from "@workspace/shared-lib/hooks/use-bulk-actions"
 import { track } from "@workspace/observability"
 import { apiUrl } from "@workspace/shared-lib/utils/api-url"
 import { describeError } from "@workspace/shared-lib/utils/http-error"

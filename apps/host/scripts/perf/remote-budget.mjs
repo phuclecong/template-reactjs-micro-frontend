@@ -51,6 +51,26 @@ export function exposeAssets(manifest, exposePath) {
   }
 }
 
+/**
+ * Utility families the shared-lib/ui components render inside a Remote. They
+ * must appear in the Remote's own stylesheet because the Host's utilities
+ * layer cannot supply Remote-only class names; a missing family means the
+ * Remote's `@source` globs no longer scan the shared packages.
+ */
+export const SHARED_UTILITY_MARKERS = [
+  { name: "aria-invalid", pattern: /aria-invalid/ },
+  { name: "data-open", pattern: /data-open/ },
+  { name: "focus-visible", pattern: /focus-visible/ },
+  { name: "peer-", pattern: /peer-/ },
+]
+
+/** Shared-utility families absent from the built Remote CSS. */
+export function findMissingSharedUtilities(cssText) {
+  return SHARED_UTILITY_MARKERS.filter(
+    (marker) => !marker.pattern.test(cssText)
+  ).map((marker) => marker.name)
+}
+
 /** Budget keys in file order, excluding the `"*"` default. */
 export function budgetedExposes(budgets) {
   return Object.keys(budgets).filter(
@@ -143,6 +163,25 @@ export function main(argv = process.argv.slice(2)) {
     process.stderr.write("Remote performance byte budget breached.\n")
     return 1
   }
+
+  // Prove the Remote's `@source` globs cover the shared packages it renders.
+  const cssText = exposes
+    .flatMap((expose) => exposeAssets(manifest, expose).css)
+    .map((file) => readFileSync(join(distDir, file), "utf8"))
+    .join("\n")
+  const missingUtilities = findMissingSharedUtilities(cssText)
+  if (missingUtilities.length) {
+    process.stderr.write(
+      `Remote CSS is missing utilities rendered by shared components: ${missingUtilities.join(", ")}. ` +
+        "Check the Remote's @source globs for packages/ui, packages/shared-lib, packages/date-utils, and packages/api.\n"
+    )
+    return 1
+  }
+  process.stdout.write(
+    `Remote CSS carries shared-component utilities (${SHARED_UTILITY_MARKERS.map(
+      (marker) => marker.name
+    ).join(", ")}).\n`
+  )
 
   process.stdout.write("All Remote byte budgets pass.\n")
   return 0

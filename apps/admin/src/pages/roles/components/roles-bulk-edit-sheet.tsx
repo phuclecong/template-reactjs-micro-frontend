@@ -20,8 +20,9 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import {
   ComboboxFilter,
   type FilterOption,
-} from "@workspace/shared-lib/components"
-import { useClearIntent, useEnums } from "@workspace/shared-lib/hooks"
+} from "@workspace/shared-lib/components/combobox-filter"
+import { useClearIntent } from "@workspace/shared-lib/hooks/use-clear-intent"
+import { useEnums } from "@workspace/shared-lib/hooks/use-enums"
 
 import type { RoleBulkPatch } from "@/pages/roles/hooks/use-roles-bulk-actions"
 import {

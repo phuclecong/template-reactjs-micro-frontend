@@ -9,7 +9,11 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, before, test } from "node:test"
 
-import { startComposed } from "./serve-composed.mjs"
+import {
+  discoverApps,
+  previewPortFromConfig,
+  startComposed,
+} from "./serve-composed.mjs"
 
 const HOST_ORIGIN = "http://localhost:4173"
 const PREVIEW_HOST_ORIGIN = "https://host-preview.example.com"
@@ -212,4 +216,77 @@ test("a missing dist fails with a clear, actionable message", async () => {
       return true
     }
   )
+})
+
+test("previewPortFromConfig reads the preview port without executing the config", () => {
+  const source = `
+    export default defineConfig({
+      server: { port: 5174 },
+      preview: {
+        port: 4174,
+        strictPort: true,
+      },
+    })
+  `
+
+  assert.equal(previewPortFromConfig(source), 4174)
+  assert.equal(previewPortFromConfig("export default {}"), null)
+})
+
+test("discoverApps finds the Host and every Federation Remote", () => {
+  const apps = discoverApps()
+  const byName = new Map(apps.map((app) => [app.name, app]))
+
+  assert.deepEqual(
+    apps.map((app) => app.name),
+    ["host", "tasks", "admin"]
+  )
+  assert.equal(byName.get("host").spa, true)
+  assert.equal(byName.get("host").cors, false)
+  assert.equal(byName.get("host").port, 4173)
+  for (const remote of ["tasks", "admin"]) {
+    assert.equal(byName.get(remote).spa, false)
+    assert.equal(byName.get(remote).cors, true)
+    assert.match(byName.get(remote).dist, new RegExp(`apps/${remote}/dist$`))
+  }
+})
+
+test("discoverApps reads names and ports from a fixture workspace", () => {
+  const root = mkdtempSync(join(tmpdir(), "composed-discover-"))
+  const writeApp = (name, manifest, port) => {
+    const dir = join(root, "apps", name)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, "package.json"), JSON.stringify(manifest))
+    writeFileSync(
+      join(dir, "vite.config.ts"),
+      `export default { preview: { port: ${port} } }`
+    )
+  }
+
+  try {
+    writeApp(
+      "host",
+      { name: "host", dependencies: { "@module-federation/vite": "1.25.2" } },
+      4173
+    )
+    writeApp(
+      "reports",
+      {
+        name: "reports",
+        devDependencies: { "@module-federation/vite": "1.25.2" },
+      },
+      4176
+    )
+    writeApp("tooling", { name: "tooling" }, 4177)
+
+    assert.deepEqual(
+      discoverApps(root).map((app) => [app.name, app.port, app.spa, app.cors]),
+      [
+        ["host", 4173, true, false],
+        ["reports", 4176, false, true],
+      ]
+    )
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
