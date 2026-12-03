@@ -138,6 +138,9 @@ export default defineConfig(({ mode }) => {
     preview: {
       port: 4173,
       strictPort: true,
+      // The Host document and its own chunks are same-origin, so no CORS. The
+      // per-path caching rules (revalidate the entry, immutable assets) are
+      // exercised by `pnpm serve:composed`, which mirrors the Vercel config.
     },
   }
 })

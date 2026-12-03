@@ -44,5 +44,13 @@ export default defineConfig({
   preview: {
     port: 4175,
     strictPort: true,
+    // Local parity with the deployment CORS rules: the Host (4173) loads this
+    // Remote's entry and chunks cross-origin. Vite preview cannot express the
+    // per-path Cache-Control rules; `pnpm serve:composed` mirrors the full
+    // Vercel caching/CORS contract.
+    cors: {
+      origin: ["http://localhost:4173"],
+      methods: ["GET", "HEAD"],
+    },
   },
 })
