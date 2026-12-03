@@ -1,4 +1,8 @@
 import { useTranslation } from "react-i18next"
+import {
+  Bar,
+  LoadingAnnouncement,
+} from "@workspace/shared-lib/components/skeleton-parts"
 import { TablePageLayout } from "@workspace/shared-lib/components/table-page-layout"
 import { TableSkeleton } from "@workspace/shared-lib/components/table-skeleton"
 import { DEFAULT_PAGE_SIZE } from "@workspace/shared-lib/hooks/table-defaults"
@@ -13,23 +17,6 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
  * Dimensions use inline styles rather than one-off Tailwind utilities so the
  * skeleton adds no CSS to the render-blocking stylesheet.
  */
-
-type BarProps = {
-  height: number
-  width: number
-}
-
-function Bar({ height, width }: BarProps) {
-  return <Skeleton style={{ height, width }} />
-}
-
-function LoadingAnnouncement({ label }: { label: string }) {
-  return (
-    <div role="status" className="sr-only">
-      {label}
-    </div>
-  )
-}
 
 /** Centered card matching the login/register form, used while auth resolves. */
 export function AuthPageSkeleton() {

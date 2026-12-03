@@ -7,15 +7,15 @@ import {
 } from "@workspace/api/schemas"
 import {
   createTableUrlAdapter,
-  type EnumOption,
   type TableUrlState,
-} from "@workspace/shared-lib/hooks"
+} from "@workspace/shared-lib/hooks/url-table-state"
+import type { EnumOption } from "@workspace/shared-lib/hooks/use-enums"
 import {
   dateRangeText,
   filterValueLabels,
   type DateRangeTextCopy,
   type TableFilterDescriptor,
-} from "@workspace/shared-lib/utils"
+} from "@workspace/shared-lib/utils/table-filters"
 
 import type { TaskFilterKey, TaskFilterValues } from "./filters"
 

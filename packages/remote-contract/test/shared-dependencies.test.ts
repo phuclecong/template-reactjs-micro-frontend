@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { SHARED_DEPENDENCIES, sharedDependencies } from "../src/index"
+import {
+  remoteFederationOptions,
+  SHARED_DEPENDENCIES,
+} from "../src/index"
 
 /**
  * The shared-dependency block is the correctness contract for Module
@@ -27,8 +30,17 @@ describe("shared dependency definition", () => {
     )
   })
 
-  it("returns the same definition through sharedDependencies()", () => {
-    expect(sharedDependencies()).toBe(SHARED_DEPENDENCIES)
+  it("supplies the same definition through remoteFederationOptions()", () => {
+    const options = remoteFederationOptions("tasks", {
+      "./TasksPage": { import: "./src/exposed/tasks-page.tsx" },
+    })
+
+    expect(options.name).toBe("tasks")
+    expect(options.filename).toBe("remoteEntry.js")
+    expect(options.shared).toBe(SHARED_DEPENDENCIES)
+    expect(options.manifest).toBe(true)
+    expect(options.dts).toBe(false)
+    expect(options.dev).toEqual({ remoteHmr: true })
   })
 
   it("marks every package a singleton with strictVersion disabled", () => {

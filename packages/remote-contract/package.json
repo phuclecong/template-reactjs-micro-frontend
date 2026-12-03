@@ -8,7 +8,7 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify:manifests": "REQUIRE_MANIFESTS=1 vitest run test/verify-manifests.test.ts"
+    "verify:manifests": "REQUIRE_MANIFESTS=1 vitest run test/verify-manifests.test.ts test/route-specifiers.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24",
@@ -22,6 +22,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ambient": "./src/ambient.d.ts",
-    "./manifest": "./src/manifest.ts"
+    "./manifest": "./src/manifest.ts",
+    "./route-specifiers": "./src/route-specifiers.ts"
   }
 }

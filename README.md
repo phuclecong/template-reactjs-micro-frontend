@@ -50,11 +50,12 @@ Host owns the URL route table.
 The [Federation contract](./packages/remote-contract/src/index.ts) is the
 compile-time source of truth for these names, the Exposed modules, the prop
 shapes, and the **Shared dependencies** that must resolve to one runtime
-instance across the Host and every Remote. Each app's Vite config consumes
-`defineExposes()` and `sharedDependencies()` from
+instance across the Host and every Remote. Each Remote's Vite config consumes
+`defineExposes()` (through the shared `remoteFederationOptions()`), and every
+app consumes the shared-dependency definition (`SHARED_DEPENDENCIES`) from
 [`@workspace/remote-contract`](./packages/remote-contract/), so a missing or
-renamed Exposed module is a type error, and CI rejects a built manifest that
-does not match the contract.
+renamed Exposed module is a type error, and CI rejects a built manifest or a
+Host route table that does not match the contract.
 
 The architecture decisions are recorded in
 [ADR-0028 (route-level microfrontends via Module Federation)](./docs/adr/0028-route-level-microfrontends-module-federation.md)
@@ -80,6 +81,7 @@ and [ADR-0029 (independent Remote deployment)](./docs/adr/0029-independent-remot
 │   ├── adr/                   # Architecture decision records (see 0028 and 0029)
 │   ├── adding-a-remote.md     # Step-by-step recipe for a third Remote
 │   ├── deployment.md          # Vercel deployment, caching/CORS, rollback
+│   ├── microfrontend-spike.md # Spike acceptance criteria, kill-switch, evidence
 │   └── agents/                # Agent-facing workflow docs
 ├── scripts/
 │   └── serve-composed.mjs     # Serve the three production builds together
@@ -168,10 +170,12 @@ it. There is no `vite build --watch` fallback.
 ## Federation contract and ADRs
 
 - Contract package: [`packages/remote-contract/`](./packages/remote-contract/)
-  (`REMOTE_NAMES`, `REMOTE_CONTRACT`, `defineExposes`, `sharedDependencies`, and
-  the manifest check).
+  (`REMOTE_NAMES`, `REMOTE_CONTRACT`, `defineExposes`,
+  `remoteFederationOptions`, `SHARED_DEPENDENCIES`, and the manifest and
+  route-specifier checks).
 - [ADR-0028 — Route-level microfrontends via Module Federation](./docs/adr/0028-route-level-microfrontends-module-federation.md)
 - [ADR-0029 — Remotes deploy independently at stable URLs](./docs/adr/0029-independent-remote-deployment.md)
+- [Microfrontend spike and kill-switch](./docs/microfrontend-spike.md)
 - [Adding a third Remote](./docs/adding-a-remote.md)
 
 ## The applications

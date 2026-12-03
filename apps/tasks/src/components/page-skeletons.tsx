@@ -1,27 +1,14 @@
 import { useTranslation } from "react-i18next"
+import {
+  Bar,
+  LoadingAnnouncement,
+} from "@workspace/shared-lib/components/skeleton-parts"
 import { TablePageLayout } from "@workspace/shared-lib/components/table-page-layout"
 import { TableSkeleton } from "@workspace/shared-lib/components/table-skeleton"
 import { DEFAULT_PAGE_SIZE } from "@workspace/shared-lib/hooks/table-defaults"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { TASK_SKELETON_COLUMN_WIDTHS } from "@/pages/tasks/utils/column-widths"
-
-type BarProps = {
-  height: number
-  width: number
-}
-
-function Bar({ height, width }: BarProps) {
-  return <Skeleton style={{ height, width }} />
-}
-
-function LoadingAnnouncement({ label }: { label: string }) {
-  return (
-    <div role="status" className="sr-only">
-      {label}
-    </div>
-  )
-}
 
 /**
  * Tasks-shaped loading surface that reserves the layout the real table will

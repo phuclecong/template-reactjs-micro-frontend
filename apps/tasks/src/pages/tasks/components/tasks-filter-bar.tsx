@@ -6,11 +6,11 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import {
   ComboboxFilter,
-  DateRangeFilter,
-  FilterBar,
   type FilterOption,
-} from "@workspace/shared-lib/components"
-import { useEnums } from "@workspace/shared-lib/hooks"
+} from "@workspace/shared-lib/components/combobox-filter"
+import { DateRangeFilter } from "@workspace/shared-lib/components/date-range-filter"
+import { FilterBar } from "@workspace/shared-lib/components/filter-bar"
+import { useEnums } from "@workspace/shared-lib/hooks/use-enums"
 
 import {
   clearTaskFilter,

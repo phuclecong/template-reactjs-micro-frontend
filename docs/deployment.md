@@ -72,6 +72,13 @@ If a Remote moves to a different URL, rebuild the Host with the new value. If a
 Remote is redeployed at the same stable URL, the Host does not need rebuilding
 (see [Stable URLs and redeploys](#stable-urls-and-redeploys)).
 
+`VITE_REMOTE_TASKS_URL` and `VITE_REMOTE_ADMIN_URL` are **required for deployed
+Host builds**. If either is unset, the Host build falls back to the documented
+`http://localhost:5174/remoteEntry.js` / `http://localhost:5175/remoteEntry.js`
+defaults and logs a warning naming the missing variable. That fallback exists
+for local development and CI builds; a deployed bundle that uses it points at
+localhost and cannot load its Remote.
+
 Vercel preview deployments default to the **production** Remote URLs: set the
 Preview environment's `VITE_REMOTE_TASKS_URL` and `VITE_REMOTE_ADMIN_URL` to the
 same production values as Production. Preview-to-preview composition (a preview

@@ -49,7 +49,6 @@ const CONTRACT_SOURCE = join(
   REPO_ROOT,
   "packages/remote-contract/src/index.ts"
 )
-const REMOTE_APPS = ["tasks", "admin"]
 const MOCK_OUT_DIR = "dist"
 const REAL_OUT_DIR = "dist/real"
 const REAL_API_URL = "http://example.test/api"
@@ -304,13 +303,58 @@ export function assertNoDuplicateModules(report) {
 }
 
 /**
- * Throws unless every app manifest declares the contract's shared
- * dependencies exactly once as singletons at a single version, and no Remote
- * declares remotes of its own.
+ * Shared subpaths the plugin materialises from the `react`/`react-dom` roots.
+ * They are not in `SHARED_DEPENDENCIES` (a `react-dom/` prefix would collapse
+ * to `react-dom`), so the build gate asserts them directly: `react-dom/client`
+ * being a singleton is what prevents a second renderer.
  */
-export function assertSharedSingletons(apps, sharedNames) {
+export const MATERIALIZED_SHARED_DEPENDENCIES = [
+  "react/jsx-runtime",
+  "react-dom/client",
+]
+
+/**
+ * Discovers the Remote apps under `apps/`: every workspace app that depends on
+ * `@module-federation/vite` except the Host. Adding a Remote therefore does
+ * not require editing this verifier.
+ */
+export function discoverRemoteApps(repoRoot = REPO_ROOT) {
+  const appsDir = join(repoRoot, "apps")
+  return readdirSync(appsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .filter((name) => {
+      const packagePath = join(appsDir, name, "package.json")
+      if (!existsSync(packagePath)) return false
+      const manifest = JSON.parse(readFileSync(packagePath, "utf8"))
+      if (manifest.name === "host") return false
+      const dependencies = {
+        ...manifest.dependencies,
+        ...manifest.devDependencies,
+      }
+      return Boolean(dependencies["@module-federation/vite"])
+    })
+    .sort()
+}
+
+/**
+ * Throws unless every app manifest declares the contract's shared
+ * dependencies exactly once as singletons at a single version, materialises
+ * the React subpaths as singletons, and no Remote declares remotes of its own.
+ */
+export function assertSharedSingletons(
+  apps,
+  sharedNames,
+  materializedNames = MATERIALIZED_SHARED_DEPENDENCIES
+) {
   const problems = []
   const versionsByName = new Map()
+
+  const record = (app, name, entry) => {
+    const versions = versionsByName.get(name) ?? new Map()
+    versions.set(app, entry.version)
+    versionsByName.set(name, versions)
+  }
 
   for (const { app, manifest } of apps) {
     const shared = manifest?.shared ?? []
@@ -332,9 +376,31 @@ export function assertSharedSingletons(apps, sharedNames) {
             `${app}: shared dependency "${name}" is not a singleton`
           )
         }
-        const versions = versionsByName.get(name) ?? new Map()
-        versions.set(app, entry.version)
-        versionsByName.set(name, versions)
+        record(app, name, entry)
+      }
+    }
+
+    // The plugin materialises these from the React roots; they must still be
+    // declared once and singleton, or the client entry/renderer can duplicate.
+    for (const name of materializedNames) {
+      const matches = shared.filter((entry) => entry?.name === name)
+      if (matches.length === 0) {
+        problems.push(
+          `${app}: materialised shared dependency "${name}" is not declared; ` +
+            "the plugin should derive it from the react/react-dom roots"
+        )
+      } else if (matches.length > 1) {
+        problems.push(
+          `${app}: materialised shared dependency "${name}" is declared ${matches.length} times (duplicate instance)`
+        )
+      } else {
+        const [entry] = matches
+        if (!entry.singleton) {
+          problems.push(
+            `${app}: materialised shared dependency "${name}" is not a singleton`
+          )
+        }
+        record(app, name, entry)
       }
     }
 
@@ -544,7 +610,7 @@ function collect(outDir) {
 /** Builds from the remotes that `pnpm build` already emitted, if present. */
 function collectRemoteManifests() {
   const apps = []
-  for (const remote of REMOTE_APPS) {
+  for (const remote of discoverRemoteApps()) {
     const path = join(REPO_ROOT, "apps", remote, "dist", "mf-manifest.json")
     if (!existsSync(path)) {
       if (process.env.CI) {
@@ -611,6 +677,9 @@ export async function main() {
   )
   process.stdout.write(
     `Shared contract: ${sharedNames.join(", ")} declared once as singletons across Host and built Remotes.\n`
+  )
+  process.stdout.write(
+    `Materialised React shares: ${MATERIALIZED_SHARED_DEPENDENCIES.join(", ")} are singleton shares (the client entry is shared).\n`
   )
   process.stdout.write(
     "Real-backend build: no MSW chunk, no MSW runtime code, no MSW preload.\n"

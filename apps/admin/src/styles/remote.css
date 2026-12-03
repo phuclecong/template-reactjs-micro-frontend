@@ -9,7 +9,9 @@
  * no preflight reset and no token values. The Host owns `:root`/`.dark`, so
  * `bg-primary` and friends resolve against the Host palette at runtime. The
  * `@source` globs make Tailwind emit only the utilities this Remote's sources
- * actually use.
+ * actually use, including the shared packages it renders at runtime (the
+ * exposed pages compose shared-lib and ui components, whose class names are
+ * not in this app's own source).
  *
  * Utilities go into `remote-utilities`, which the Host's `globals.css` orders
  * below its own `utilities` layer. Otherwise a Remote rule such as
@@ -23,3 +25,16 @@
 @import "tailwindcss/utilities.css" layer(remote-utilities);
 
 @source "../**/*.{ts,tsx}";
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
+@source "../../../../packages/shared-lib/src/**/*.{ts,tsx}";
+@source "../../../../packages/date-utils/src/**/*.{ts,tsx}";
+@source "../../../../packages/api/src/**/*.{ts,tsx}";
+
+/* Mirror the Host's exclusions: tests/specs/stories never ship, and these two
+ * presentational primitives are Storybook-only in this app. */
+@source not "../../../../packages/ui/src/**/*.test.{ts,tsx}";
+@source not "../../../../packages/ui/src/**/*.spec.{ts,tsx}";
+@source not "../../../../packages/ui/src/**/*.stories.{ts,tsx}";
+@source not "../../../../packages/shared-lib/src/**/*.test.{ts,tsx}";
+@source not "../../../../packages/ui/src/components/avatar.tsx";
+@source not "../../../../packages/ui/src/components/alert-dialog.tsx";

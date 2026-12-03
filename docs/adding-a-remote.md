@@ -76,6 +76,10 @@ Create `apps/<name>/` by copying the config shape of
 | `src/main.tsx`                                             | The standalone placeholder page; a Remote is a hot-reload target, not a standalone data app.                                                                                                                                                       |
 | `perf-budgets.json`                                        | Add one entry per Exposed module; `pnpm --filter <name> perf` enforces it.                                                                                                                                                                         |
 
+`vitest.config.ts` and `eslint.config.js` stay per-app tooling config: they
+are small, resolve the app's own aliases/stubs, and are intentionally not
+shared from a package. Keep them minimal and copied from an existing Remote.
+
 Choose the next free port pair. The existing assignments are 5174/4174
 (`tasks`) and 5175/4175 (`admin`), so a third Remote commonly uses **5176**
 (dev) and **4176** (preview). The port must match the Vite config and every
@@ -88,22 +92,22 @@ load-bearing pieces:
 
 ```ts
 import { federation } from "@module-federation/vite"
-import { defineExposes, sharedDependencies } from "@workspace/remote-contract"
+import {
+  defineExposes,
+  remoteFederationOptions,
+} from "@workspace/remote-contract"
 
 export default defineConfig({
   plugins: [
-    federation({
-      name: "<name>",
-      filename: "remoteEntry.js",
-      // Typed against REMOTE_CONTRACT: a missing or renamed expose fails typecheck.
-      exposes: defineExposes("<name>", {
-        "./ReportsPage": { import: "./src/exposed/reports-page.tsx" },
-      }),
-      shared: sharedDependencies(),
-      manifest: true,
-      dts: false,
-      dev: { remoteHmr: true },
-    }),
+    federation(
+      remoteFederationOptions(
+        "<name>",
+        // Typed against REMOTE_CONTRACT: a missing or renamed expose fails typecheck.
+        defineExposes("<name>", {
+          "./ReportsPage": { import: "./src/exposed/reports-page.tsx" },
+        })
+      )
+    ),
     react(),
     tailwindcss(),
   ],
@@ -125,8 +129,9 @@ export default defineConfig({
 Rules:
 
 - `federation()` runs first so it sees the original module graph.
-- Use `defineExposes()` and `sharedDependencies()`; do not duplicate the shared
-  list or the expose names.
+- Use `defineExposes()` and `remoteFederationOptions()`; the latter supplies
+  `SHARED_DEPENDENCIES`, the stable entry filename, the manifest flag, and HMR.
+  Do not duplicate the shared list or the expose names.
 - Never make the new Remote a host of other Remotes.
 - `dev.remoteHmr: true` enables cross-federation HMR from the Host. If it
   misbehaves, set `remoteHmr: "full-reload"` (see the
@@ -211,16 +216,23 @@ export default ReportsPage
   expose graph so translation slices and styles are applied before first paint.
 - Add `src/i18n/en.ts` and `src/i18n/vi.ts` with only the new feature's slices,
   and register both in `src/i18n.ts` with
-  `i18n.addResourceBundle(lng, "translation", slice, true, true)`. Never call
-  `i18n.init` in a Remote.
+  `registerTranslationSlice(i18n, { en, vi })` from
+  `@workspace/shared-lib/i18n/register-translation-slice`. That helper owns the
+  `initialized` guard and the deep/overwrite merge. Never call `i18n.init` in a
+  Remote.
 - Create `src/styles/remote.css` exactly like the existing Remotes: import
   `@workspace/ui/theme.css`, `tailwindcss/theme.css` in `layer(theme)`, and
-  `tailwindcss/utilities.css` in `layer(remote-utilities)`. Add an `@source`
-  glob for this Remote's sources. Do not add preflight or token values; the
-  Host owns those.
+  `tailwindcss/utilities.css` in `layer(remote-utilities)`. Add `@source` globs
+  for this Remote's own sources and the shared packages it renders
+  (`packages/ui/src`, `packages/shared-lib/src`, `packages/date-utils/src`,
+  `packages/api/src`), mirroring the Host's `@source not` exclusions for
+  tests/specs/stories and Storybook-only primitives. Do not add preflight or
+  token values; the Host owns those.
 - Add page-shaped skeletons to `src/components/page-skeletons.tsx` using the
-  Remote's own column widths and translation keys. The Host keeps only its
-  generic `TablePageSkeleton`.
+  Remote's own column widths and translation keys, built from
+  `@workspace/shared-lib/components/skeleton-parts` (`Bar`,
+  `LoadingAnnouncement`). The Host keeps only its generic
+  `TablePageSkeleton`.
 
 ## 6. Move the feature source and tests
 
@@ -265,21 +277,13 @@ router. Shared helpers that move belong in the package that owns them
 
 ## 8. Update the composed preview and budgets
 
-- **Composed preview.** Add the app to `DEFAULT_APPS` in
-  [`scripts/serve-composed.mjs`](../scripts/serve-composed.mjs):
-
-  ```js
-  {
-    name: "<name>",
-    port: 4176,
-    dist: join(REPO_ROOT, "apps/<name>/dist"),
-    spa: false,
-    cors: true,
-  }
-  ```
-
-  Update the build-hint lines in the same file and, if the test exercises the
-  app list, `scripts/serve-composed.test.mjs`.
+- **Composed preview.** No edit is needed. `scripts/serve-composed.mjs`
+  discovers the apps under `apps/*`: the app whose package name is `host` is
+  the Host (SPA fallback, no CORS), and every other app that depends on
+  `@module-federation/vite` is a Remote (no fallback, Host CORS). Each app's
+  port comes from its Vite `preview.port`, so keep that in sync with the
+  port pair chosen above. `verify:real-build` uses the same discovery to find
+  every built Remote manifest.
 
 - **Root performance gate.** Add `pnpm --filter <name> perf` to the root `perf`
   script in `package.json`.
@@ -303,9 +307,12 @@ pnpm --filter @workspace/remote-contract verify:manifests
 ```
 
 It reads each Remote's `dist/mf-manifest.json` and fails unless the Exposed
-modules are exactly the contract's keys. CI runs the same command after
-`pnpm build` (see `.github/workflows/ci.yml`), so a mismatch fails the pull
-request rather than a user's browser.
+modules are exactly the contract's keys. It also scans
+`apps/host/src/routes/route-loaders.ts` and fails unless its literal Remote
+import specifiers are exactly one `${remote}/${module}` per contract entry, so
+a renamed Exposed module cannot leave the Host importing the old name. CI runs
+the same command after `pnpm build` (see `.github/workflows/ci.yml`), so a
+mismatch fails the pull request rather than a user's browser.
 
 ## 10. Add the Vercel project
 

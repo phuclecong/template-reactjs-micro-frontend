@@ -18,11 +18,10 @@ import {
 import type { ColumnDef } from "@tanstack/react-table"
 import { isAdministratorRoles } from "@workspace/api/policy"
 import type { RoleRecord, RoleSummary } from "@workspace/api/schemas"
-import {
-  TablePageLayout,
-  TableShellView,
-} from "@workspace/shared-lib/components"
-import { useDialog, useTableShell } from "@workspace/shared-lib/hooks"
+import { TablePageLayout } from "@workspace/shared-lib/components/table-page-layout"
+import { TableShellView } from "@workspace/shared-lib/components/table-shell-view"
+import { useDialog } from "@workspace/shared-lib/hooks/use-dialog"
+import { useTableShell } from "@workspace/shared-lib/hooks/use-table-shell"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"

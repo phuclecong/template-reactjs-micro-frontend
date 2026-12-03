@@ -5,7 +5,7 @@ import {
   fromCrud,
   toCrud,
   type TableFilterChip,
-} from "@workspace/shared-lib/utils"
+} from "@workspace/shared-lib/utils/table-filters"
 
 import { TASK_FILTER_DESCRIPTORS, type TaskChipContext } from "./url-state"
 

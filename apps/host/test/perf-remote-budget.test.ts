@@ -5,6 +5,7 @@ import {
   assertBudgetedExposes,
   budgetedExposes,
   exposeAssets,
+  findMissingSharedUtilities,
   summarizeExpose,
   summarizeManifest,
 } from "../scripts/perf/remote-budget.mjs"
@@ -135,6 +136,28 @@ describe("assertBudgetedExposes", () => {
         "./RemovedPage": { jsBytes: 1, cssBytes: 1 },
       })
     ).toThrow(/no longer exposes budgeted module\(s\): \.\/RemovedPage/)
+  })
+})
+
+describe("shared-component utility coverage", () => {
+  const sharedCss = [
+    ".aria-invalid\\:border-destructive[aria-invalid=true]{border-color:red}",
+    ".data-open\\:animate-in[data-open]{animation:x}",
+    ".focus-visible\\:ring-1:focus-visible{--tw-ring:1}",
+    ".peer:disabled~.peer-disabled\\:opacity-50{opacity:.5}",
+  ].join("\n")
+
+  it("accepts CSS that carries the utilities shared components render", () => {
+    expect(findMissingSharedUtilities(sharedCss)).toEqual([])
+  })
+
+  it("reports each utility family absent from the Remote stylesheet", () => {
+    expect(findMissingSharedUtilities("")).toEqual([
+      "aria-invalid",
+      "data-open",
+      "focus-visible",
+      "peer-",
+    ])
   })
 })
 

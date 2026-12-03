@@ -4,12 +4,10 @@ import { useCan, useDelete } from "@refinedev/core"
 import type { ColumnDef } from "@tanstack/react-table"
 import { isSystemRole } from "@workspace/api/policy"
 import type { RoleRecord } from "@workspace/api/schemas"
-import {
-  createSelectionColumn,
-  TablePageLayout,
-  TableShellView,
-} from "@workspace/shared-lib/components"
-import { useTableShell } from "@workspace/shared-lib/hooks"
+import { createSelectionColumn } from "@workspace/shared-lib/components/selection-column"
+import { TablePageLayout } from "@workspace/shared-lib/components/table-page-layout"
+import { TableShellView } from "@workspace/shared-lib/components/table-shell-view"
+import { useTableShell } from "@workspace/shared-lib/hooks/use-table-shell"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { StatusBadge } from "@workspace/ui/components/status-badge"

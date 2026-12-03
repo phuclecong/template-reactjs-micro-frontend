@@ -4,12 +4,10 @@ import type { CrudFilter } from "@refinedev/core"
 import { XIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import {
-  DateRangeFilter,
-  ComboboxFilter,
-  FilterBar,
-} from "@workspace/shared-lib/components"
-import { useEnums } from "@workspace/shared-lib/hooks"
+import { DateRangeFilter } from "@workspace/shared-lib/components/date-range-filter"
+import { ComboboxFilter } from "@workspace/shared-lib/components/combobox-filter"
+import { FilterBar } from "@workspace/shared-lib/components/filter-bar"
+import { useEnums } from "@workspace/shared-lib/hooks/use-enums"
 
 import {
   clearRoleFilter,

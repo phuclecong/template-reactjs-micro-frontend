@@ -3,7 +3,10 @@ import { defineConfig } from "vite"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { federation } from "@module-federation/vite"
-import { defineExposes, sharedDependencies } from "@workspace/remote-contract"
+import {
+  defineExposes,
+  remoteFederationOptions,
+} from "@workspace/remote-contract"
 
 // Admin Remote. It exposes the Users and Roles page components to the Host; it
 // never owns the router, providers, QueryClient, or the app shell.
@@ -12,19 +15,15 @@ import { defineExposes, sharedDependencies } from "@workspace/remote-contract"
 // expose a type error.
 export default defineConfig({
   plugins: [
-    federation({
-      name: "admin",
-      filename: "remoteEntry.js",
-      exposes: defineExposes("admin", {
-        "./UsersPage": { import: "./src/exposed/users-page.tsx" },
-        // Contract stub until ticket #10 serves the real Roles page.
-        "./RolesPage": { import: "./src/exposed/roles-page.tsx" },
-      }),
-      shared: sharedDependencies(),
-      manifest: true,
-      dts: false,
-      dev: { remoteHmr: true },
-    }),
+    federation(
+      remoteFederationOptions(
+        "admin",
+        defineExposes("admin", {
+          "./UsersPage": { import: "./src/exposed/users-page.tsx" },
+          "./RolesPage": { import: "./src/exposed/roles-page.tsx" },
+        })
+      )
+    ),
     react(),
     tailwindcss(),
   ],

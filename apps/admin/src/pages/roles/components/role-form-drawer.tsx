@@ -13,7 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller } from "react-hook-form"
 import { isSystemRole } from "@workspace/api/policy"
 import type { RoleRecord } from "@workspace/api/schemas"
-import { ComboboxFilter } from "@workspace/shared-lib/components"
+import { ComboboxFilter } from "@workspace/shared-lib/components/combobox-filter"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field"
@@ -26,7 +26,7 @@ import {
   SheetTitle,
 } from "@workspace/ui/components/sheet"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { useEnums } from "@workspace/shared-lib/hooks"
+import { useEnums } from "@workspace/shared-lib/hooks/use-enums"
 
 import { track } from "@workspace/observability"
 import {
