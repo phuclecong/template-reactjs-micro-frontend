@@ -29,9 +29,9 @@ vi.mock("@/routes/dashboard", () => {
   loads.dashboard += 1
   return { DashboardPage: page() }
 })
-vi.mock("@/routes/tasks", () => {
+vi.mock("tasks/TasksPage", () => {
   loads.tasks += 1
-  return { TasksPage: page() }
+  return { default: page() }
 })
 vi.mock("@/routes/users", () => {
   loads.users += 1

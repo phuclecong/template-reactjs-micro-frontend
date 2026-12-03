@@ -1,23 +1,19 @@
 import type { ComponentType } from "react"
 import type { TasksPageProps } from "@workspace/remote-contract"
 
-// Importing the stylesheet from the exposed module (not only the standalone
-// entry) lets the federation preload helper associate it with this expose and
+// Registration and the stylesheet live in the expose graph (not only the
+// standalone entry) so the Host's i18next instance receives the tasks slice
+// and the federation preload helper can associate the CSS with this expose and
 // await it before first paint.
-import "../styles/remote.css"
+import "@/i18n"
+import "@/styles/remote.css"
+
+import { TasksView } from "@/pages/tasks"
 
 /**
- * Contract stub. Ticket #7 replaces this with the real Tasks page. It exists
- * now so the Remote compiles against `TasksPageProps` and publishes the
- * contract's `./TasksPage` expose.
+ * The tasks Remote's `./TasksPage` expose. The Host owns the router, Refine,
+ * i18n, QueryClient, and shell; this module only renders the feature body.
  */
-const TasksPage: ComponentType<TasksPageProps> = () => (
-  <div className="flex flex-col gap-2 p-6 text-sm" data-testid="tasks-page">
-    <h1 className="text-xl font-semibold">Tasks</h1>
-    <p className="text-muted-foreground">
-      Tasks page stub exposed by the tasks Remote.
-    </p>
-  </div>
-)
+const TasksPage: ComponentType<TasksPageProps> = () => <TasksView />
 
 export default TasksPage

@@ -24,7 +24,15 @@
     "paths": {
       "@/*": ["./src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@workspace/shared-lib/*": ["../../packages/shared-lib/src/*"]
+      "@workspace/shared-lib/*": ["../../packages/shared-lib/src/*"],
+      "@workspace/api/*": ["../../packages/api/src/*"],
+      "@workspace/date-utils": ["../../packages/date-utils/src/index.ts"],
+      "@workspace/observability": [
+        "../../packages/observability/src/index.ts"
+      ],
+      "@workspace/remote-contract": [
+        "../../packages/remote-contract/src/index.ts"
+      ]
     }
   },
   "include": ["src"]

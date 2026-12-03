@@ -5,7 +5,6 @@ import { DEFAULT_PAGE_SIZE } from "@workspace/shared-lib/hooks/table-defaults"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { ROLE_SKELETON_COLUMN_WIDTHS } from "@/pages/roles/utils/column-widths"
-import { TASK_SKELETON_COLUMN_WIDTHS } from "@/pages/tasks/utils/column-widths"
 import { USER_SKELETON_COLUMN_WIDTHS } from "@/pages/users/utils/column-widths"
 
 /**
@@ -139,12 +138,15 @@ export function DashboardPageSkeleton() {
   )
 }
 
-/** Per-route table shape and loading copy for `TablePageSkeleton`. */
+/**
+ * Neutral column widths for a Remote route boundary. The Host does not know a
+ * Remote feature's real widths, so the generic fallback reserves plausible
+ * table geometry without importing feature source.
+ */
+const GENERIC_TABLE_COLUMN_WIDTHS = [240, 240, 160, 160, 140, 120]
+
+/** Local (not yet extracted) route shapes for `TablePageSkeleton`. */
 const TABLE_PAGE_DETAILS = {
-  tasks: {
-    columnWidths: TASK_SKELETON_COLUMN_WIDTHS,
-    loadingKey: "tasks.loading",
-  },
   users: {
     columnWidths: USER_SKELETON_COLUMN_WIDTHS,
     loadingKey: "users.loading",
@@ -155,17 +157,23 @@ const TABLE_PAGE_DETAILS = {
   },
 } as const
 
-/** Table page skeleton for the Tasks, Users, and Roles route chunks. */
+/**
+ * Table page skeleton. It is the generic fallback for every Remote route
+ * boundary (no `kind`) and keeps the Users/Roles shapes for the Host-local
+ * routes still served from this app. The generic branch uses `common.loading`
+ * and neutral widths, never a feature's column widths or loading copy.
+ */
 export function TablePageSkeleton({
   kind,
 }: {
-  kind: keyof typeof TABLE_PAGE_DETAILS
-}) {
+  kind?: keyof typeof TABLE_PAGE_DETAILS
+} = {}) {
   const { t } = useTranslation()
+  const details = kind ? TABLE_PAGE_DETAILS[kind] : undefined
   const isRoles = kind === "roles"
-  const hasTitleBar = kind === "roles" || kind === "tasks"
-  const { columnWidths, loadingKey } = TABLE_PAGE_DETAILS[kind]
-  const loadingLabel = t(loadingKey)
+  const hasTitleBar = kind === "roles"
+  const columnWidths = details?.columnWidths ?? GENERIC_TABLE_COLUMN_WIDTHS
+  const loadingLabel = t(details?.loadingKey ?? "common.loading")
 
   return (
     <TablePageLayout>

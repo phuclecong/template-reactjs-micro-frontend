@@ -189,33 +189,72 @@ importers:
 
   apps/tasks:
     dependencies:
+      '@hookform/resolvers':
+        specifier: ^7.0.2
+        version: 7.0.5(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1)(joi@18.3.2)(react-hook-form@7.91.0(@types/react@19.2.15)(react@19.2.6))(zod@4.4.3)
       '@refinedev/core':
         specifier: ^5.0.12
         version: 5.0.12(@tanstack/react-query@5.107.1(@types/react@19.2.15)(react@19.2.6))(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@refinedev/react-hook-form':
+        specifier: ^5.0.4
+        version: 5.0.4(@refinedev/core@5.0.12(@tanstack/react-query@5.107.1(@types/react@19.2.15)(react@19.2.6))(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.6(react@19.2.6))(react-hook-form@7.91.0(@types/react@19.2.15)(react@19.2.6))(react@19.2.6)
+      '@refinedev/react-table':
+        specifier: ^6.0.1
+        version: 6.0.1(@refinedev/core@5.0.12(@tanstack/react-query@5.107.1(@types/react@19.2.15)(react@19.2.6))(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@tanstack/react-table@8.21.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@tanstack/react-query':
         specifier: ^5.105.3
         version: 5.107.1(@types/react@19.2.15)(react@19.2.6)
+      '@tanstack/react-table':
+        specifier: ^8.21.3
+        version: 8.21.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@tanstack/react-virtual':
+        specifier: ^3.14.26
+        version: 3.14.26(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@workspace/api':
+        specifier: workspace:*
+        version: link:../../packages/api
+      '@workspace/date-utils':
+        specifier: workspace:*
+        version: link:../../packages/date-utils
+      '@workspace/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       '@workspace/remote-contract':
         specifier: workspace:*
         version: link:../../packages/remote-contract
+      '@workspace/shared-lib':
+        specifier: workspace:*
+        version: link:../../packages/shared-lib
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       i18next:
         specifier: ^26.7.1
         version: 26.7.2(typescript@6.0.3)
+      lucide-react:
+        specifier: ^1.64.0
+        version: 1.71.0(@types/react@19.2.15)(react@19.2.6)
+      papaparse:
+        specifier: ^5.7.1
+        version: 5.7.1
       react:
         specifier: ^19.2.6
         version: 19.2.6
       react-dom:
         specifier: ^19.2.6
         version: 19.2.6(react@19.2.6)
+      react-hook-form:
+        specifier: ^7.91.0
+        version: 7.91.0(@types/react@19.2.15)(react@19.2.6)
       react-i18next:
         specifier: ^17.1.12
         version: 17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(typescript@6.0.3)
       react-router-dom:
         specifier: ^7.0.2
         version: 7.18.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      zod:
+        specifier: 4.4.3
+        version: 4.4.3
     devDependencies:
       '@eslint/js':
         specifier: ^10
@@ -238,6 +277,9 @@ importers:
       '@types/node':
         specifier: ^24
         version: 24.12.4
+      '@types/papaparse':
+        specifier: ^5.5.2
+        version: 5.5.2
       '@types/react':
         specifier: ^19
         version: 19.2.15

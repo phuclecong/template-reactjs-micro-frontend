@@ -12,7 +12,7 @@ import { Refine, type DataProvider } from "@refinedev/core"
 import { I18nextProvider } from "react-i18next"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import { setSink, type Entry } from "@workspace/observability"
 import { TasksImportDialog } from "@/pages/tasks/components/tasks-import-dialog"
 import { TASK_IMPORT_MAX_BYTES } from "@/pages/tasks/utils/import"

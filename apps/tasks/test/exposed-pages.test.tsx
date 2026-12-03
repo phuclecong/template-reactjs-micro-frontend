@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+// The expose's only job is to render the feature body with the contract's
+// props. The view itself needs the Host's Refine/QueryClient context, which is
+// covered by the moved feature tests; stub it here so this test stays a
+// boundary check.
+vi.mock("@/pages/tasks", () => ({
+  TasksView: () => <div data-testid="tasks-view" />,
+}))
 
 import DashboardPage from "../src/exposed/dashboard-page"
 import TasksPage from "../src/exposed/tasks-page"
@@ -12,11 +20,11 @@ import TasksPage from "../src/exposed/tasks-page"
  * Host-supplied live status.
  */
 describe("tasks Remote exposed pages", () => {
-  it("renders the Tasks page with the contract's empty props", () => {
+  it("renders the Tasks view with the contract's empty props", () => {
     render(<TasksPage />)
 
-    expect(screen.getByTestId("tasks-page")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Tasks" })).toBeInTheDocument()
+    expect(screen.getByTestId("tasks-view")).toBeInTheDocument()
+    expect(document.querySelector('[data-testid="tasks-page"]')).toBeNull()
   })
 
   it("renders the Host-supplied live status on the Dashboard page", () => {
