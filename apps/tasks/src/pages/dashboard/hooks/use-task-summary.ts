@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import type { DashboardSummary } from "@workspace/api/schemas"
 import { useCallback, useEffect, useRef } from "react"
 
-import { useLiveStatus } from "@/providers/live-provider"
 import { apiUrl } from "@workspace/shared-lib/utils/api-url"
 
 /** Stable key so the Dashboard can invalidate exactly its own query. */
@@ -20,7 +19,6 @@ const LIVE_COALESCE_MS = 250
  */
 export function useTaskSummary() {
   const queryClient = useQueryClient()
-  const liveStatus = useLiveStatus()
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const { query } = useCustom<DashboardSummary>({
@@ -60,6 +58,5 @@ export function useTaskSummary() {
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,
-    liveStatus,
   }
 }

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import type { DashboardSummary } from "@workspace/api/schemas"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import "@/utils/i18n"
+import "./i18n"
 import { DashboardView } from "@/pages/dashboard"
 import { useTaskSummary } from "@/pages/dashboard/hooks/use-task-summary"
 
@@ -50,7 +50,6 @@ function mockSummary(
     isLoading: false,
     isError: false,
     refetch,
-    liveStatus: "live",
     ...overrides,
   })
 }
@@ -67,7 +66,7 @@ afterEach(() => {
 
 describe("DashboardView", () => {
   it("renders the KPI cards and the chart data tables", () => {
-    render(<DashboardView />)
+    render(<DashboardView liveStatus="live" />)
 
     expect(screen.getByTestId("dashboard-kpi-total")).toHaveTextContent("10")
     expect(screen.getByTestId("dashboard-kpi-open")).toHaveTextContent("6")
@@ -85,15 +84,21 @@ describe("DashboardView", () => {
   })
 
   it("renders the live status and the demo label for the mock backend", () => {
-    render(<DashboardView />)
+    render(<DashboardView liveStatus="live" />)
 
     expect(screen.getByRole("status")).toHaveTextContent("Live demo")
+  })
+
+  it("renders the live status supplied by the Host", () => {
+    render(<DashboardView liveStatus="reconnecting" />)
+
+    expect(screen.getByRole("status")).toHaveTextContent("Reconnecting…")
   })
 
   it("shows the loading skeleton while the summary loads", () => {
     mockSummary({ isLoading: true, summary: undefined })
 
-    render(<DashboardView />)
+    render(<DashboardView liveStatus="live" />)
 
     expect(screen.getByRole("status")).toHaveTextContent("Loading dashboard…")
     expect(screen.queryByTestId("dashboard-kpi-total")).not.toBeInTheDocument()
@@ -102,7 +107,7 @@ describe("DashboardView", () => {
   it("shows the error state and retries on demand", async () => {
     mockSummary({ isError: true, summary: undefined })
 
-    render(<DashboardView />)
+    render(<DashboardView liveStatus="live" />)
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Could not load the dashboard."
@@ -116,7 +121,7 @@ describe("DashboardView", () => {
       summary: { ...summary, byAssignee: [] },
     })
 
-    render(<DashboardView />)
+    render(<DashboardView liveStatus="live" />)
 
     expect(screen.getByText("No tasks to chart yet.")).toBeInTheDocument()
   })

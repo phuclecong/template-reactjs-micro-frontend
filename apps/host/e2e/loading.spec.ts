@@ -18,7 +18,7 @@ const SESSION = JSON.stringify({
   },
 })
 
-test("remote route loads on intent only, never at startup or while idle", async ({
+test("a cold login document fetches no Remote entry; Remote routes load on navigation", async ({
   page,
 }) => {
   const routeModuleRequests: string[] = []
@@ -29,35 +29,49 @@ test("remote route loads on intent only, never at startup or while idle", async 
     if (TASKS_REMOTE_ORIGIN.test(url)) remoteRequests.push(url)
   })
 
+  // The startup assertion is scoped to a cold `/login` document. Login now
+  // redirects to `/dashboard`, which is served by the tasks Remote, so the
+  // Remote entry *is* fetched after authentication.
   await page.goto("/login")
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible()
+  await page.waitForTimeout(1000)
+  expect(remoteRequests).toEqual([])
 
   // The auth screen loads only its own route; register is never fetched.
   expect(
     routeModuleRequests.some((url) => REGISTER_ROUTE_MODULE.test(url))
   ).toBe(false)
 
+  // Signing in lands on the Remote-served Dashboard, so the tasks entry must
+  // be requested now.
   await login(page, "admin@example.com", "adminpass")
-  // Login lands on the Dashboard. No Remote entry, chunk, or manifest may be
-  // fetched at startup or while the page sits idle.
-  await page.waitForTimeout(1000)
-  expect(remoteRequests).toEqual([])
+  await expect(
+    page.getByRole("heading", { name: "Dashboard" })
+  ).toBeVisible()
+  await expect
+    .poll(() => remoteRequests.some((url) => TASKS_REMOTE_ENTRY.test(url)))
+    .toBe(true)
 
-  // Settling on the Dashboard does not warm Users or Settings.
+  // A Host-local page must not fetch Remote assets while idle.
+  await page.getByRole("link", { name: "Settings" }).click()
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible()
+  const remoteRequestsBeforeIdle = remoteRequests.length
+  await page.waitForTimeout(1000)
+  expect(remoteRequests.length).toBe(remoteRequestsBeforeIdle)
+
+  // Settling on a Host-local page does not warm the Users route chunk.
   expect(routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))).toBe(
     false
   )
-  expect(
-    routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
-  ).toBe(false)
 
-  // Hovering the Tasks link is the intent signal that warms the Remote entry.
+  // Hovering the Tasks link is the intent signal that warms the Remote.
+  const remoteRequestsBeforeHover = remoteRequests.length
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .hover()
   await expect
-    .poll(() => remoteRequests.some((url) => TASKS_REMOTE_ENTRY.test(url)))
-    .toBe(true)
+    .poll(() => remoteRequests.length)
+    .toBeGreaterThan(remoteRequestsBeforeHover)
 
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
@@ -65,26 +79,21 @@ test("remote route loads on intent only, never at startup or while idle", async 
   await expect(page).toHaveURL(/\/tasks$/)
   await waitForTable(page)
 
-  // Visiting the Remote route does not warm the Host-local Users or Settings
-  // route chunks.
-  await page.waitForTimeout(1000)
+  // Visiting the Remote route does not warm the Host-local Users chunk.
   expect(routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))).toBe(
     false
   )
-  expect(
-    routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
-  ).toBe(false)
 
-  // Hovering the Settings link is the intent signal that warms its chunk.
-  await page.getByRole("link", { name: "Settings" }).hover()
+  // Hovering the Users link is the intent signal that warms its chunk.
+  await page.getByRole("link", { name: "Users" }).hover()
   await expect
     .poll(() =>
-      routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
+      routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))
     )
     .toBe(true)
 
-  await page.getByRole("link", { name: "Settings" }).click()
-  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible()
+  await page.getByRole("link", { name: "Users" }).click()
+  await waitForTable(page)
 })
 
 test("a cold route load shows the page skeleton, never a blank shell", async ({

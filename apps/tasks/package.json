@@ -34,6 +34,7 @@
     "react-hook-form": "^7.91.0",
     "react-i18next": "^17.1.12",
     "react-router-dom": "^7.0.2",
+    "recharts": "3.8.0",
     "zod": "4.4.3"
   },
   "devDependencies": {

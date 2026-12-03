@@ -25,9 +25,9 @@ vi.mock("@/routes/register", () => {
   loads.register += 1
   return { RegisterPage: page() }
 })
-vi.mock("@/routes/dashboard", () => {
+vi.mock("tasks/DashboardPage", () => {
   loads.dashboard += 1
-  return { DashboardPage: page() }
+  return { default: page() }
 })
 vi.mock("tasks/TasksPage", () => {
   loads.tasks += 1
@@ -76,6 +76,15 @@ describe("route loaders", () => {
     expect(loads.login).toBe(0)
     expect(loads.register).toBe(0)
     expect(loads.profile).toBe(0)
+  })
+
+  it("prefetches the dashboard Remote page on intent", async () => {
+    await prefetchRoute("/dashboard")
+
+    expect(loads.dashboard).toBe(1)
+
+    const module = await routeLoaders["/dashboard"]()
+    expect(typeof module.default).toBe("function")
   })
 
   it("prefetches the profile route chunk", async () => {

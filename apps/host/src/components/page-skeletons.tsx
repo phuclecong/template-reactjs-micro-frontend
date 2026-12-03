@@ -110,34 +110,6 @@ export function AppShellSkeleton() {
   )
 }
 
-/** Dashboard shape: header, four KPI cards, two charts, and the assignee chart. */
-export function DashboardPageSkeleton() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="flex flex-col gap-6 p-6 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Bar height={28} width={128} />
-        <Skeleton style={{ height: 22, width: 88 }} />
-      </div>
-      <div
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-        aria-hidden="true"
-      >
-        {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} style={{ height: 88 }} />
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2" aria-hidden="true">
-        <Skeleton style={{ height: 320 }} />
-        <Skeleton style={{ height: 320 }} />
-      </div>
-      <Skeleton style={{ height: 320 }} aria-hidden="true" />
-      <LoadingAnnouncement label={t("dashboard.loading")} />
-    </div>
-  )
-}
-
 /**
  * Neutral column widths for a Remote route boundary. The Host does not know a
  * Remote feature's real widths, so the generic fallback reserves plausible

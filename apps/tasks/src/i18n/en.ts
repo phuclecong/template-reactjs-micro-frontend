@@ -1,7 +1,7 @@
 /**
- * English translations owned by the tasks Remote: the Tasks list and its
- * dialog. The Host registers only its own slices; this one is added to the
- * shared i18next instance by `src/i18n.ts`.
+ * English translations owned by the tasks Remote: the Tasks list, its dialog,
+ * and the Dashboard. The Host registers only its own slices; these are added
+ * to the shared i18next instance by `src/i18n.ts`.
  */
 export const en = {
   tasks: {
@@ -140,6 +140,44 @@ export const en = {
     edit: "Edit",
     unassigned: "Unassigned",
     unknown: "Unknown",
+  },
+  dashboard: {
+    title: "Dashboard",
+    loading: "Loading dashboard…",
+    error: "Could not load the dashboard.",
+    retry: "Try again",
+    live: {
+      live: "Live",
+      connecting: "Connecting…",
+      reconnecting: "Reconnecting…",
+      offline: "Offline",
+      demo: "Live demo",
+    },
+    kpi: {
+      total: "Total tasks",
+      open: "Open tasks",
+      overdue: "Overdue tasks",
+      completion: "Completion rate",
+    },
+    charts: {
+      byStatus: "Tasks by status",
+      byPriority: "Tasks by priority",
+      byAssignees: "Busiest assignees",
+      empty: "No tasks to chart yet.",
+    },
+    status: {
+      todo: "To do",
+      "in-progress": "In progress",
+      done: "Done",
+      blocked: "Blocked",
+    },
+    priority: {
+      low: "Low",
+      medium: "Medium",
+      high: "High",
+      unassigned: "No priority",
+    },
+    unassigned: "Unassigned",
   },
   taskDialog: {
     newTitle: "New task",

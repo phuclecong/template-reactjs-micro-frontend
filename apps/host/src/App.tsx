@@ -1,16 +1,18 @@
-import type { ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 
+import type { DashboardPageProps } from "@workspace/remote-contract"
 import { RetryableLazy } from "@workspace/shared-lib/components/retryable-lazy"
+import type { AnyComponent } from "@workspace/shared-lib/utils/lazy-with-retry"
 import { ThemeProvider } from "@/components/theme-provider"
 import {
   AuthPageSkeleton,
-  DashboardPageSkeleton,
   ProfilePageSkeleton,
   SettingsPageSkeleton,
   TablePageSkeleton,
 } from "@/components/page-skeletons"
 import { Providers } from "@/providers"
+import { useLiveStatus } from "@/providers/live-provider"
 import { ProtectedRoute, RedirectIfAuthed } from "@/routes/protected-route"
 import { AppShellLayout } from "@/routes/app-shell-layout"
 import { routeLoaders, type RoutePath } from "@/routes/route-loaders"
@@ -28,13 +30,32 @@ function LazyRoute({
   fallback: ReactNode
 }) {
   return (
-    <RetryableLazy
+    <RetryableLazy<AnyComponent>
       // A route change reuses this component position; the key makes React
       // mount a fresh lazy component instead of keeping the previous route.
       key={path}
       loader={routeLoaders[path]}
       props={{}}
       fallback={fallback}
+    />
+  )
+}
+
+/**
+ * `/dashboard` is the tasks Remote's expose and the only Remote page with
+ * props. The live transport stays in the Host: this route element reads the
+ * connection status and passes it across the federation boundary. Keeping the
+ * loader in `routeLoaders` means intent prefetch still warms the Remote.
+ */
+function DashboardRoute() {
+  const liveStatus = useLiveStatus()
+
+  return (
+    <RetryableLazy<ComponentType<DashboardPageProps>>
+      key="/dashboard"
+      loader={routeLoaders["/dashboard"]}
+      props={{ liveStatus }}
+      fallback={<TablePageSkeleton />}
     />
   )
 }
@@ -84,15 +105,7 @@ export function App() {
             />
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShellLayout />}>
-                <Route
-                  path="/dashboard"
-                  element={
-                    <LazyRoute
-                      path="/dashboard"
-                      fallback={<DashboardPageSkeleton />}
-                    />
-                  }
-                />
+                <Route path="/dashboard" element={<DashboardRoute />} />
                 <Route
                   path="/tasks"
                   element={
