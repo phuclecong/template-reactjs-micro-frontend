@@ -1,23 +1,22 @@
+import type { ComponentType } from "react"
 import type { DashboardPageProps } from "@workspace/remote-contract"
 
-import "../styles/remote.css"
+// Registration and the stylesheet live in the expose graph (not only the
+// standalone entry) so the Host's i18next instance receives the dashboard
+// slice and the federation preload helper can associate the CSS with this
+// expose and await it before first paint.
+import "@/i18n"
+import "@/styles/remote.css"
+
+import { DashboardView } from "@/pages/dashboard"
 
 /**
- * Contract stub. Ticket #7 replaces this with the real Dashboard page. It
- * proves the Host-supplied `liveStatus` prop flows across the federation
- * boundary.
+ * The tasks Remote's `./DashboardPage` expose. The Host owns the router,
+ * Refine, i18n, QueryClient, shell, and live transport; it passes the live
+ * connection status as a prop, and this module renders the feature body.
  */
-export default function DashboardPage({ liveStatus }: DashboardPageProps) {
-  return (
-    <div
-      className="flex flex-col gap-2 p-6 text-sm"
-      data-testid="dashboard-page"
-      data-live-status={liveStatus}
-    >
-      <h1 className="text-xl font-semibold">Dashboard</h1>
-      <p className="text-muted-foreground">
-        Dashboard page stub. Live status: <strong>{liveStatus}</strong>
-      </p>
-    </div>
-  )
-}
+const DashboardPage: ComponentType<DashboardPageProps> = ({ liveStatus }) => (
+  <DashboardView liveStatus={liveStatus} />
+)
+
+export default DashboardPage

@@ -1,4 +1,4 @@
-import type { LiveStatus } from "@/providers/live-provider"
+import type { LiveStatus } from "@workspace/remote-contract"
 import { useTranslation } from "react-i18next"
 
 const LABEL_KEYS = {
