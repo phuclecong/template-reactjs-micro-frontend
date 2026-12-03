@@ -3,18 +3,20 @@ import { describe, expect, it } from "vitest"
 import {
   assertChunkBoundaries,
   assertInitialClosure,
-  assertVendorFamilies,
+  assertNoDuplicateModules,
+  assertSharedSingletons,
+  findDuplicateModules,
   findEntryChunk,
-  findReferencedScripts,
   findMswManifestEntries,
   findMswMarkersInSource,
   findMswReferencesInHtml,
   findOversizedChunks,
+  findReferencedScripts,
   findVendorModules,
+  sharedNamesFromSource,
 } from "../scripts/perf/verify-real-build.mjs"
 import {
   FORBIDDEN_IN_INITIAL,
-  VENDOR_GROUPS,
   packageNameOf,
 } from "../scripts/perf/vendor-groups.mjs"
 
@@ -42,33 +44,148 @@ describe("vendor group matching", () => {
     expect(packageNameOf("\0commonjsHelpers.js")).toBeNull()
   })
 
-  it("matches a family by package name, not by prefix", () => {
-    const reactGroup = VENDOR_GROUPS.find(
-      (group: { name: string }) => group.name === "vendor-react"
-    )!
-
-    expect(
-      reactGroup.test(
-        "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js"
-      )
-    ).toBe(true)
-    expect(
-      reactGroup.test(
-        "/repo/node_modules/.pnpm/react-hook-form@7.91.0/node_modules/react-hook-form/dist/index.js"
-      )
-    ).toBe(false)
-  })
-
-  it("captures every family only from the initial closure", () => {
-    for (const group of VENDOR_GROUPS) {
-      expect(group.tags).toEqual(["$initial"])
-    }
+  it("keeps the forbidden initial-closure packages", () => {
     expect(FORBIDDEN_IN_INITIAL).toEqual([
       "date-fns",
       "react-day-picker",
       "@tanstack/react-table",
       "zod",
     ])
+  })
+})
+
+describe("contract shared-dependency parsing", () => {
+  it("reads the SHARED_DEPENDENCIES keys from the contract source", () => {
+    const source = `
+      export const SHARED_DEPENDENCIES = {
+        react: { singleton: true, requiredVersion: "^19.2.6", strictVersion: false },
+        "react-dom": { singleton: true, requiredVersion: "^19.2.6", strictVersion: false },
+      } as const satisfies Record<string, SharedDependency>
+    `
+
+    expect(sharedNamesFromSource(source)).toEqual(["react", "react-dom"])
+  })
+
+  it("throws when the contract has no SHARED_DEPENDENCIES literal", () => {
+    expect(() => sharedNamesFromSource("export const other = 1")).toThrow(
+      /Could not read SHARED_DEPENDENCIES/
+    )
+  })
+})
+
+describe("shared singleton assertions", () => {
+  const sharedNames = ["react", "react-dom", "@refinedev/core"]
+
+  function app(app: string, version = "19.2.6", extra = {}) {
+    return {
+      app,
+      manifest: {
+        shared: sharedNames.map((name) => ({
+          name,
+          singleton: true,
+          version,
+        })),
+        remotes: [],
+        ...extra,
+      },
+    }
+  }
+
+  it("accepts every app declaring the contract's shared singletons at one version", () => {
+    expect(() =>
+      assertSharedSingletons(
+        [app("host"), app("tasks"), app("admin")],
+        sharedNames
+      )
+    ).not.toThrow()
+  })
+
+  it("rejects an app that omits a shared dependency", () => {
+    const tasks = app("tasks")
+    tasks.manifest.shared = tasks.manifest.shared.filter(
+      (entry: { name: string }) => entry.name !== "react"
+    )
+
+    expect(() =>
+      assertSharedSingletons([app("host"), tasks], sharedNames)
+    ).toThrow(/tasks: shared dependency "react" is not declared/)
+  })
+
+  it("rejects the same shared dependency declared twice in one app", () => {
+    const host = app("host")
+    host.manifest.shared.push({
+      name: "react",
+      singleton: true,
+      version: "19.2.6",
+    })
+
+    expect(() =>
+      assertSharedSingletons([host], sharedNames)
+    ).toThrow(/host: shared dependency "react" is declared 2 times/)
+  })
+
+  it("rejects a non-singleton shared entry, including plugin subpaths", () => {
+    const host = app("host", "19.2.6", {
+      shared: [
+        ...sharedNames.map((name) => ({
+          name,
+          singleton: true,
+          version: "19.2.6",
+        })),
+        { name: "react/jsx-runtime", singleton: false, version: "19.2.6" },
+      ],
+    })
+
+    expect(() =>
+      assertSharedSingletons([host], sharedNames)
+    ).toThrow(/react\/jsx-runtime" is not a singleton/)
+  })
+
+  it("rejects version skew for a shared singleton across apps", () => {
+    expect(() =>
+      assertSharedSingletons(
+        [app("host", "19.2.6"), app("tasks", "19.1.0")],
+        sharedNames
+      )
+    ).toThrow(/shared dependency "react" has version skew/)
+  })
+
+  it("rejects a Remote that declares its own remotes", () => {
+    const tasks = app("tasks", "19.2.6", {
+      remotes: [{ alias: "admin", entry: "http://localhost:5175/remoteEntry.js" }],
+    })
+
+    expect(() =>
+      assertSharedSingletons([app("host"), tasks], sharedNames)
+    ).toThrow(/Remote "tasks" declares remotes/)
+  })
+})
+
+describe("duplicate module detection", () => {
+  it("finds every module id emitted into more than one chunk", () => {
+    const report = {
+      "assets/a.js": ["/repo/apps/host/src/main.tsx", "/repo/react/index.js"],
+      "assets/b.js": ["/repo/react/index.js", "/repo/lodash/index.js"],
+      "assets/c.js": ["/repo/apps/host/src/main.tsx"],
+    }
+
+    expect(findDuplicateModules(report)).toEqual([
+      { module: "/repo/apps/host/src/main.tsx", files: ["assets/a.js", "assets/c.js"] },
+      { module: "/repo/react/index.js", files: ["assets/a.js", "assets/b.js"] },
+    ])
+    expect(() => assertNoDuplicateModules(report)).toThrow(
+      /duplicated across chunks/
+    )
+  })
+
+  it("accepts a chunk graph with no repeated module ids", () => {
+    const report = {
+      "assets/a.js": ["/repo/react/index.js"],
+      "assets/b.js": ["/repo/react-dom/index.js"],
+    }
+
+    expect(findDuplicateModules(report)).toEqual([])
+    expect(() => assertNoDuplicateModules(report)).not.toThrow()
   })
 })
 
@@ -122,100 +239,26 @@ describe("chunk boundary lookup", () => {
   })
 })
 
-function vendorReport() {
+function chunkReport() {
   return {
     "assets/index-abc.js": ["/repo/apps/host/src/main.tsx"],
-    "assets/vendor-react-a.js": [
+    "assets/_virtual_mf_loadShare_react.js": [
       "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js",
     ],
-    "assets/vendor-base-ui-a.js": [
-      "/repo/node_modules/.pnpm/@base-ui+react@1.9.0/node_modules/@base-ui/react/index.js",
-    ],
-    "assets/vendor-refine-a.js": [
+    "assets/_virtual_mf_loadShare_refine.js": [
       "/repo/node_modules/.pnpm/@refinedev+core@5.0.12/node_modules/@refinedev/core/index.js",
     ],
-    "assets/vendor-router-a.js": [
+    "assets/_virtual_mf_loadShare_router.js": [
       "/repo/node_modules/.pnpm/react-router@7.18.5/node_modules/react-router/index.js",
-    ],
-    "assets/vendor-i18n-a.js": [
-      "/repo/node_modules/.pnpm/i18next@26.7.2/node_modules/i18next/index.js",
-    ],
-    "assets/vendor-sonner-a.js": [
-      "/repo/node_modules/.pnpm/sonner@2.0.8/node_modules/sonner/index.js",
-    ],
-    "assets/vendor-misc-a.js": [
-      "/repo/node_modules/.pnpm/next-themes@0.4.6/node_modules/next-themes/index.js",
     ],
   }
 }
 
-function vendorSizes() {
+function chunkSizes() {
   return Object.fromEntries(
-    Object.keys(vendorReport()).map((file) => [file, 10_000])
+    Object.keys(chunkReport()).map((file) => [file, 10_000])
   )
 }
-
-describe("vendor family assertions", () => {
-  it("accepts one chunk per family, each containing its package", () => {
-    expect(() =>
-      assertVendorFamilies({
-        report: vendorReport(),
-        sizes: vendorSizes(),
-      })
-    ).not.toThrow()
-  })
-
-  it("rejects a missing family chunk", () => {
-    const report = vendorReport()
-    delete (report as Record<string, string[]>)["assets/vendor-sonner-a.js"]
-
-    expect(() =>
-      assertVendorFamilies({ report, sizes: vendorSizes() })
-    ).toThrow(/vendor-sonner/)
-  })
-
-  it("rejects a family chunk that contains none of its packages", () => {
-    const report = vendorReport()
-    report["assets/vendor-react-a.js"] = [
-      "/repo/node_modules/.pnpm/react-hook-form@7.91/node_modules/react-hook-form/index.js",
-    ]
-
-    expect(() =>
-      assertVendorFamilies({ report, sizes: vendorSizes() })
-    ).toThrow(/vendor-react.*no react package/i)
-  })
-
-  it("rejects a family chunk above maxSize", () => {
-    const sizes = vendorSizes()
-    sizes["assets/vendor-react-a.js"] = 300_000
-
-    expect(() =>
-      assertVendorFamilies({ report: vendorReport(), sizes })
-    ).toThrow(/vendor-react.*300000/)
-  })
-
-  it("checks every chunk split from one family", () => {
-    const report = vendorReport()
-    report["assets/vendor-react-b.js"] = [
-      "/repo/node_modules/.pnpm/react-dom@19.2.6/node_modules/react-dom/index.js",
-    ]
-    const sizes = vendorSizes()
-    sizes["assets/vendor-react-b.js"] = 300_000
-
-    expect(() => assertVendorFamilies({ report, sizes })).toThrow(
-      /vendor-react-b\.js.*300000/
-    )
-  })
-
-  it("rejects a family chunk with no recorded size", () => {
-    const sizes = vendorSizes()
-    delete sizes["assets/vendor-sonner-a.js"]
-
-    expect(() =>
-      assertVendorFamilies({ report: vendorReport(), sizes })
-    ).toThrow(/vendor-sonner-a\.js has no recorded size/)
-  })
-})
 
 describe("chunk boundary assertions", () => {
   const manifest = {
@@ -226,46 +269,46 @@ describe("chunk boundary assertions", () => {
     expect(() =>
       assertChunkBoundaries({
         manifest,
-        report: vendorReport(),
-        sizes: vendorSizes(),
+        report: chunkReport(),
+        sizes: chunkSizes(),
       })
     ).not.toThrow()
   })
 
   it("rejects an emitted chunk above the warning limit", () => {
-    const sizes = vendorSizes()
-    sizes["assets/vendor-base-ui-a.js"] = 500_001
+    const sizes = chunkSizes()
+    sizes["assets/_virtual_mf_loadShare_react.js"] = 500_001
 
     expect(() =>
       assertChunkBoundaries({
         manifest,
-        report: vendorReport(),
+        report: chunkReport(),
         sizes,
       })
     ).toThrow(/500001/)
   })
 
   it("rejects vendor modules inside the entry chunk", () => {
-    const report = vendorReport()
+    const report = chunkReport()
     report["assets/index-abc.js"] = [
       "/repo/apps/host/src/main.tsx",
       "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js",
     ]
 
     expect(() =>
-      assertChunkBoundaries({ manifest, report, sizes: vendorSizes() })
+      assertChunkBoundaries({ manifest, report, sizes: chunkSizes() })
     ).toThrow(/entry.*node_modules/i)
   })
 
   it("rejects an entry chunk at or above its app-code ceiling", () => {
     for (const bytes of [150_000, 150_001]) {
-      const sizes = vendorSizes()
+      const sizes = chunkSizes()
       sizes["assets/index-abc.js"] = bytes
 
       expect(() =>
         assertChunkBoundaries({
           manifest,
-          report: vendorReport(),
+          report: chunkReport(),
           sizes,
         })
       ).toThrow(/entry.*15000/)
@@ -273,16 +316,28 @@ describe("chunk boundary assertions", () => {
   })
 
   it("rejects an entry chunk with no recorded size", () => {
-    const sizes = vendorSizes()
+    const sizes = chunkSizes()
     delete sizes["assets/index-abc.js"]
 
     expect(() =>
       assertChunkBoundaries({
         manifest,
-        report: vendorReport(),
+        report: chunkReport(),
         sizes,
       })
     ).toThrow(/index-abc\.js has no recorded size/)
+  })
+
+  it("rejects a module emitted into two chunks (a duplicate instance)", () => {
+    const report = chunkReport()
+    report["assets/_virtual_mf_loadShare_react.js"] = [
+      "/repo/node_modules/.pnpm/react@19.2.6/node_modules/react/index.js",
+      "/repo/apps/host/src/main.tsx",
+    ]
+
+    expect(() =>
+      assertChunkBoundaries({ manifest, report, sizes: chunkSizes() })
+    ).toThrow(/duplicated across chunks/)
   })
 })
 
@@ -327,6 +382,19 @@ describe("initial closure assertions", () => {
     ).not.toThrow()
   })
 
+  it("allows the federation runtime's own bootstrap preloads", () => {
+    const mfHtml =
+      html +
+      '<link rel="modulepreload" href="/assets/mf-entry-bootstrap-abc.js">' +
+      '<link rel="modulepreload" href="/assets/hostInit-abc.js">' +
+      '<link rel="modulepreload" href="/remoteEntry.js">' +
+      '<link rel="modulepreload" href="/assets/_virtual_mf-localSharedImportMap_host-abc.js">'
+
+    expect(() =>
+      assertInitialClosure({ manifest, html: mfHtml, report })
+    ).not.toThrow()
+  })
+
   it("rejects the shared components index in the initial closure", () => {
     const leaked = {
       ...report,
@@ -368,7 +436,7 @@ describe("initial closure assertions", () => {
     ).toThrow(/date-fns/)
   })
 
-  it("rejects a preload outside the initial closure", () => {
+  it("rejects a route preload outside the initial closure", () => {
     const leakingHtml =
       html + '<link rel="modulepreload" href="/assets/tasks-123.js">'
 

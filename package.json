@@ -10,7 +10,7 @@
     "test": "turbo test",
     "test:e2e": "turbo test:e2e",
     "test:e2eui": "pnpm --filter host test:e2e --ui",
-    "perf": "pnpm --filter host perf",
+    "perf": "pnpm --filter host perf && pnpm --filter tasks perf && pnpm --filter admin perf && pnpm --filter host perf:startup",
     "typecheck": "turbo typecheck",
     "storybook": "turbo storybook",
     "build-storybook": "turbo build-storybook",

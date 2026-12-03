@@ -276,11 +276,12 @@ function printSummary(summaries) {
 
 export function printBudgets(
   comparisons,
-  title = "Byte budgets (transferSize, median of runs)"
+  title = "Byte budgets (transferSize, median of runs)",
+  firstColumn = "Route"
 ) {
   process.stdout.write(`${title}\n\n`)
   process.stdout.write(
-    `${"Route".padEnd(22)}${"Metric".padEnd(8)}${"Measured".padStart(12)}${"Ceiling".padStart(12)}   Result\n`
+    `${firstColumn.padEnd(22)}${"Metric".padEnd(8)}${"Measured".padStart(12)}${"Ceiling".padStart(12)}   Result\n`
   )
 
   let failed = false
