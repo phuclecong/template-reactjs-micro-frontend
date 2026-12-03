@@ -1,3 +1,4 @@
+import type { DashboardPageProps } from "@workspace/remote-contract"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -18,10 +19,13 @@ import { useTaskSummary } from "./hooks/use-task-summary"
 /**
  * The Dashboard: the Task summary, refreshed by Live events. The page owns one
  * Live subscription while mounted; leaving the route closes the stream.
+ *
+ * The live transport stays in the Host; this view only renders the status the
+ * Host passes across the federation boundary.
  */
-export function DashboardView() {
+export function DashboardView({ liveStatus }: DashboardPageProps) {
   const { t } = useTranslation()
-  const { summary, isLoading, isError, refetch, liveStatus } = useTaskSummary()
+  const { summary, isLoading, isError, refetch } = useTaskSummary()
 
   if (isLoading) return <DashboardPageSkeleton />
 

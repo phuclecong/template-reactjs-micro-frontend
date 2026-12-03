@@ -11,6 +11,9 @@ export default defineConfig({
       "tasks/TasksPage": fileURLToPath(
         new URL("./test/stubs/tasks-page.tsx", import.meta.url)
       ),
+      "tasks/DashboardPage": fileURLToPath(
+        new URL("./test/stubs/dashboard-page.tsx", import.meta.url)
+      ),
       "admin/UsersPage": fileURLToPath(
         new URL("./test/stubs/users-page.tsx", import.meta.url)
       ),

@@ -9,6 +9,11 @@ import { describe, expect, it, vi } from "vitest"
 vi.mock("@/pages/tasks", () => ({
   TasksView: () => <div data-testid="tasks-view" />,
 }))
+vi.mock("@/pages/dashboard", () => ({
+  DashboardView: ({ liveStatus }: { liveStatus: string }) => (
+    <div data-testid="dashboard-view" data-live-status={liveStatus} />
+  ),
+}))
 
 import DashboardPage from "../src/exposed/dashboard-page"
 import TasksPage from "../src/exposed/tasks-page"
@@ -27,15 +32,12 @@ describe("tasks Remote exposed pages", () => {
     expect(document.querySelector('[data-testid="tasks-page"]')).toBeNull()
   })
 
-  it("renders the Host-supplied live status on the Dashboard page", () => {
+  it("renders the Dashboard view with the Host-supplied live status", () => {
     render(<DashboardPage liveStatus="live" />)
 
-    expect(screen.getByTestId("dashboard-page")).toHaveAttribute(
+    expect(screen.getByTestId("dashboard-view")).toHaveAttribute(
       "data-live-status",
       "live"
-    )
-    expect(screen.getByTestId("dashboard-page")).toHaveTextContent(
-      "Live status: live"
     )
   })
 })

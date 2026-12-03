@@ -20,6 +20,10 @@ export default defineConfig({
       url: "http://localhost:5174",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
+      // The Dashboard now renders inside the Remote, so the Remote's build
+      // environment decides the "Live demo" label. Keep it aligned with the
+      // Host: tests drive Live updates themselves, never the simulator.
+      env: { VITE_MOCK_LIVE_ACTIVITY: "false" },
     },
     {
       command: "pnpm --filter admin dev",

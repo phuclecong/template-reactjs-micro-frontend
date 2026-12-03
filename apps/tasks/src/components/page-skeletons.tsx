@@ -15,6 +15,14 @@ function Bar({ height, width }: BarProps) {
   return <Skeleton style={{ height, width }} />
 }
 
+function LoadingAnnouncement({ label }: { label: string }) {
+  return (
+    <div role="status" className="sr-only">
+      {label}
+    </div>
+  )
+}
+
 /**
  * Tasks-shaped loading surface that reserves the layout the real table will
  * occupy while `useGetIdentity` resolves. It uses the Remote's own column
@@ -49,5 +57,33 @@ export function TasksPageSkeleton() {
         label={t("tasks.loading")}
       />
     </TablePageLayout>
+  )
+}
+
+/** Dashboard shape: header, four KPI cards, two charts, and the assignee chart. */
+export function DashboardPageSkeleton() {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex flex-col gap-6 p-6 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Bar height={28} width={128} />
+        <Skeleton style={{ height: 22, width: 88 }} />
+      </div>
+      <div
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        aria-hidden="true"
+      >
+        {[0, 1, 2, 3].map((index) => (
+          <Skeleton key={index} style={{ height: 88 }} />
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2" aria-hidden="true">
+        <Skeleton style={{ height: 320 }} />
+        <Skeleton style={{ height: 320 }} />
+      </div>
+      <Skeleton style={{ height: 320 }} aria-hidden="true" />
+      <LoadingAnnouncement label={t("dashboard.loading")} />
+    </div>
   )
 }

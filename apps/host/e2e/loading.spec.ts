@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test"
 import { login, waitForTable } from "./helpers"
 
 const SETTINGS_ROUTE_MODULE = /\/src\/routes\/settings\.tsx/
+const USERS_ROUTE_MODULE = /\/src\/routes\/users\.tsx/
 const REGISTER_ROUTE_MODULE = /\/src\/routes\/register\.tsx/
 const TASKS_REMOTE_ORIGIN = /localhost:5174\//
 const TASKS_REMOTE_ENTRY = /localhost:5174\/remoteEntry\.js/
@@ -19,7 +20,7 @@ const SESSION = JSON.stringify({
   },
 })
 
-test("remote routes load on intent only, never at startup or while idle", async ({
+test("a cold login document fetches no Remote entry; Remote routes load on navigation", async ({
   page,
 }) => {
   // This spec deliberately spends idle time on two documents and then walks
@@ -37,10 +38,10 @@ test("remote routes load on intent only, never at startup or while idle", async 
     if (ADMIN_REMOTE_ORIGIN.test(url)) adminRequests.push(url)
   })
 
-  // Scope "no Remote entry at startup" to the cold auth document. After
-  // sign-in the app lands on `/dashboard`, which is (or will become) a tasks
-  // Remote page, so a tasks request after login is legitimate; the admin
-  // Remote must stay cold until its own route is intended.
+  // The startup assertion is scoped to a cold `/login` document. Login now
+  // redirects to `/dashboard`, which is served by the tasks Remote, so the
+  // Remote entry *is* fetched after authentication; the admin Remote must
+  // stay cold until its own route is intended.
   await page.goto("/login")
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible()
 
@@ -54,23 +55,27 @@ test("remote routes load on intent only, never at startup or while idle", async 
   expect(tasksRequests).toEqual([])
   expect(adminRequests).toEqual([])
 
+  // Signing in lands on the tasks-Remote Dashboard, so that entry must load.
   await login(page, "admin@example.com", "adminpass")
-
-  // Settling on the Dashboard does not warm the admin Remote, Users, or
-  // Settings.
-  await page.waitForTimeout(1000)
-  expect(adminRequests).toEqual([])
-  expect(
-    routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
-  ).toBe(false)
-
-  // Hovering the Tasks link is the intent signal that warms the tasks Remote.
-  await page
-    .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
-    .hover()
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
   await expect
     .poll(() => tasksRequests.some((url) => TASKS_REMOTE_ENTRY.test(url)))
     .toBe(true)
+
+  // A Host-local page does not fetch Remote assets while idle, and it must
+  // never warm the admin Remote on its own.
+  await page.getByRole("link", { name: "Settings" }).click()
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible()
+  const remoteRequestsBeforeIdle =
+    tasksRequests.length + adminRequests.length
+  await page.waitForTimeout(1000)
+  expect(tasksRequests.length + adminRequests.length).toBe(
+    remoteRequestsBeforeIdle
+  )
+  expect(adminRequests).toEqual([])
+  expect(
+    routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))
+  ).toBe(false)
 
   // Hovering the Users link is the intent signal that warms the admin Remote.
   await page
@@ -86,22 +91,10 @@ test("remote routes load on intent only, never at startup or while idle", async 
   await expect(page).toHaveURL(/\/users$/)
   await waitForTable(page)
 
-  // Visiting the Remote routes does not warm the Host-local Settings chunk.
-  await page.waitForTimeout(1000)
+  // The Users page is the Remote, never a Host-local route module.
   expect(
-    routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
+    routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))
   ).toBe(false)
-
-  // Hovering the Settings link is the intent signal that warms its chunk.
-  await page.getByRole("link", { name: "Settings" }).hover()
-  await expect
-    .poll(() =>
-      routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
-    )
-    .toBe(true)
-
-  await page.getByRole("link", { name: "Settings" }).click()
-  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible()
 })
 
 test("a cold route load shows the page skeleton, never a blank shell", async ({

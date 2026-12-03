@@ -1,6 +1,11 @@
-import type { ComponentType } from "react"
+import type { AnyComponent } from "@workspace/shared-lib/utils/lazy-with-retry"
 
-type RouteModule = { default: ComponentType }
+/**
+ * Loose component bound: a Remote route may take props (the Dashboard takes
+ * the Host's `liveStatus`), so the map cannot require `ComponentType<{}>`.
+ * The prop shape is checked at the `DashboardRoute` call site.
+ */
+type RouteModule = { default: AnyComponent }
 
 /**
  * Shared map from URL path to the route's dynamic import. It is the single
@@ -28,9 +33,13 @@ export const routeLoaders = {
     import("@/routes/reset-password").then((module) => ({
       default: module.ResetPasswordPage,
     })),
+  // Remote route: the specifier is a literal so the federation plugin can
+  // analyze it. `prefetchRoute` calls this same loader, so intent warms the
+  // Remote entry; nothing imports it at module evaluation. `DashboardRoute`
+  // supplies the `liveStatus` prop.
   "/dashboard": () =>
-    import("@/routes/dashboard").then((module) => ({
-      default: module.DashboardPage,
+    import("tasks/DashboardPage").then((module) => ({
+      default: module.default,
     })),
   // Remote route: the specifier is a literal so the federation plugin can
   // analyze it. `prefetchRoute` calls this same loader, so intent warms the

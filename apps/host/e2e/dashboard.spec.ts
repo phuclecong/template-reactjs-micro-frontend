@@ -2,6 +2,93 @@ import { expect, test } from "@playwright/test"
 
 import { login } from "./helpers"
 
+const TASKS_REMOTE_ORIGIN = /localhost:5174\//
+const TASKS_REMOTE_ENTRY = /localhost:5174\/remoteEntry\.js/
+
+test("direct load and refresh of /dashboard renders the Remote page in the shell", async ({
+  page,
+}) => {
+  await login(page, "admin@example.com", "adminpass")
+
+  // A fresh document load of the route must fetch the tasks Remote entry and
+  // render inside the Host's shell.
+  const remoteRequests: string[] = []
+  page.on("request", (request) => {
+    if (TASKS_REMOTE_ORIGIN.test(request.url()))
+      remoteRequests.push(request.url())
+  })
+
+  await page.goto("/dashboard")
+
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
+  await expect(page.getByTestId("dashboard-kpi-total")).toBeVisible()
+  await expect(
+    page.getByRole("navigation", { name: "breadcrumb" })
+  ).toContainText("Dashboard")
+  await expect
+    .poll(() => remoteRequests.some((url) => TASKS_REMOTE_ENTRY.test(url)))
+    .toBe(true)
+
+  await page.reload()
+
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
+  await expect(page.getByTestId("dashboard-kpi-total")).toBeVisible()
+  await expect(
+    page.getByRole("navigation", { name: "breadcrumb" })
+  ).toBeVisible()
+})
+
+test("sidebar navigation keeps the Host shell mounted around /dashboard", async ({
+  page,
+}) => {
+  await login(page, "admin@example.com", "adminpass")
+
+  await page.evaluate(() => {
+    ;(window as Window & { __shellMarker?: string }).__shellMarker = "kept"
+  })
+
+  await page.getByRole("link", { name: "Settings" }).click()
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible()
+
+  await page
+    .locator('[data-sidebar="menu-button"]', { hasText: "Dashboard" })
+    .click()
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
+
+  // A value written to the live document is wiped by a full navigation, so it
+  // proves the shell (and the SPA document) stayed mounted.
+  expect(
+    await page.evaluate(
+      () => (window as Window & { __shellMarker?: string }).__shellMarker
+    )
+  ).toBe("kept")
+  await expect(
+    page.getByRole("navigation", { name: "breadcrumb" })
+  ).toBeVisible()
+})
+
+test("locale switching translates the Remote Dashboard text", async ({
+  page,
+}) => {
+  await login(page, "admin@example.com", "adminpass")
+
+  // The language control lives on the Host Settings page; the Remote slice
+  // must be registered into the same shared i18next instance.
+  await page.goto("/settings")
+  await page.getByRole("button", { name: "Tiếng Việt" }).click()
+  await expect(page.getByRole("heading", { name: "Cài đặt" })).toBeVisible()
+
+  await page
+    .locator('[data-sidebar="menu-button"]', { hasText: "Bảng điều khiển" })
+    .click()
+
+  await expect(
+    page.getByRole("heading", { name: "Bảng điều khiển" })
+  ).toBeVisible()
+  await expect(page.getByText("Tổng số công việc")).toBeVisible()
+  await expect(page.getByRole("status")).toHaveText("Trực tiếp")
+})
+
 test("dashboard refreshes its Task summary from a Live event", async ({
   page,
 }) => {
