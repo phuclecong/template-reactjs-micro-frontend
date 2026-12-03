@@ -107,7 +107,7 @@ export function App() {
                   element={
                     <LazyRoute
                       path="/users"
-                      fallback={<TablePageSkeleton kind="users" />}
+                      fallback={<TablePageSkeleton />}
                     />
                   }
                 />

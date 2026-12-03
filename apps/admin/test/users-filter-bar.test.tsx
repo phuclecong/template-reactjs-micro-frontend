@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { I18nextProvider } from "react-i18next"
 import { describe, expect, it, vi } from "vitest"
 
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import { UsersFilterBar } from "@/pages/users/components/users-filter-bar"
 
 async function renderFilter(

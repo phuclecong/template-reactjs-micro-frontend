@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Frees the Host and tasks Remote dev ports before Playwright starts its own
+// Frees the Host and both Remote dev ports before Playwright starts its own
 // servers. `reuseExistingServer` is enabled locally, so without this a stale
-// server from another worktree could answer on 5173/5174 and the suite would
-// test the wrong build. Missing `lsof` or no listener is fine.
+// server from another worktree could answer on 5173/5174/5175 and the suite
+// would test the wrong build. Missing `lsof` or no listener is fine.
 
 import { execSync } from "node:child_process"
 
-const PORTS = [5173, 5174]
+const PORTS = [5173, 5174, 5175]
 
 for (const port of PORTS) {
   let output = ""

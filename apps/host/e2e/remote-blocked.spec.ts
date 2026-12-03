@@ -15,6 +15,7 @@ import { login, waitForTable } from "./helpers"
  */
 const RELOAD_MARKER = "chunk-reload-attempted"
 const TASKS_REMOTE_ENTRY = /localhost:5174\/remoteEntry\.js/
+const ADMIN_REMOTE_ENTRY = /localhost:5175\/remoteEntry\.js/
 
 test("a blocked Remote entry shows the retry surface and recovers without a reload", async ({
   page,
@@ -86,6 +87,80 @@ test("a blocked Remote entry shows the retry surface and recovers without a relo
       () =>
         (window as Window & { __blockedRemoteMarker?: string })
           .__blockedRemoteMarker
+    )
+  ).toBe(marker)
+  expect(documentLoads).toBe(1)
+  expect(retriedRequests.length).toBeGreaterThan(0)
+})
+
+test("a blocked admin entry shows the retry surface and recovers without a reload", async ({
+  page,
+}) => {
+  await login(page, "admin@example.com", "adminpass")
+
+  await page.evaluate((marker) => {
+    sessionStorage.setItem(marker, "1")
+  }, RELOAD_MARKER)
+
+  let documentLoads = 0
+  page.on("load", () => {
+    documentLoads += 1
+  })
+
+  await page.route(ADMIN_REMOTE_ENTRY, (route) =>
+    route.fulfill({ status: 404, body: "missing remote entry" })
+  )
+
+  await page.goto("/users", { waitUntil: "domcontentloaded" })
+
+  const retry = page.getByRole("button", { name: "Try again" })
+  await expect(retry).toBeVisible()
+  await expect(page.getByRole("alert")).toContainText("Something went wrong")
+
+  // The authenticated shell is still usable; the route is not blank.
+  await expect(
+    page.getByRole("navigation", { name: "breadcrumb" })
+  ).toBeVisible()
+  await expect(
+    page.locator('[data-sidebar="menu-button"]', { hasText: "Users" })
+  ).toBeVisible()
+  await expect(
+    page.locator('[data-slot="table-page-layout"] [data-slot="table"]')
+  ).toHaveCount(0)
+
+  // A value written to the live document is wiped by a reload, so it is the
+  // evidence that recovery happens in place.
+  await page.evaluate(() => {
+    ;(
+      window as Window & { __blockedAdminMarker?: string }
+    ).__blockedAdminMarker = String(Math.random())
+  })
+  const marker = await page.evaluate(
+    () =>
+      (window as Window & { __blockedAdminMarker?: string })
+        .__blockedAdminMarker
+  )
+
+  await page.unroute(ADMIN_REMOTE_ENTRY)
+
+  const retriedRequests: string[] = []
+  page.on("request", (request) => {
+    if (ADMIN_REMOTE_ENTRY.test(request.url()))
+      retriedRequests.push(request.url())
+  })
+
+  await retry.click()
+
+  await waitForTable(page)
+  await expect(
+    page.getByRole("textbox", { name: "Search users" })
+  ).toBeVisible()
+
+  expect(
+    await page.evaluate(
+      () =>
+        (window as Window & { __blockedAdminMarker?: string })
+          .__blockedAdminMarker
     )
   ).toBe(marker)
   expect(documentLoads).toBe(1)

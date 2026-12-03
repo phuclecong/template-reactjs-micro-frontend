@@ -2,9 +2,9 @@ import { defineConfig, devices } from "@playwright/test"
 
 /**
  * The Host suite is the behavioural seam for the composed microfrontend: it
- * starts the tasks Remote and the Host together and drives them through one
+ * starts both Remotes and the Host together and drives them through one
  * browser. `scripts/free-ports.mjs` runs first so a stale server from another
- * worktree can never answer on either port.
+ * worktree can never answer on any port.
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -18,6 +18,12 @@ export default defineConfig({
     {
       command: "pnpm --filter tasks dev",
       url: "http://localhost:5174",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: "pnpm --filter admin dev",
+      url: "http://localhost:5175",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

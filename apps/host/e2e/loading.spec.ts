@@ -3,10 +3,11 @@ import { expect, test } from "@playwright/test"
 import { login, waitForTable } from "./helpers"
 
 const SETTINGS_ROUTE_MODULE = /\/src\/routes\/settings\.tsx/
-const USERS_ROUTE_MODULE = /\/src\/routes\/users\.tsx/
 const REGISTER_ROUTE_MODULE = /\/src\/routes\/register\.tsx/
 const TASKS_REMOTE_ORIGIN = /localhost:5174\//
 const TASKS_REMOTE_ENTRY = /localhost:5174\/remoteEntry\.js/
+const ADMIN_REMOTE_ORIGIN = /localhost:5175\//
+const ADMIN_REMOTE_ENTRY = /localhost:5175\/remoteEntry\.js/
 
 const SESSION = JSON.stringify({
   token: "e2e-loading-token",
@@ -18,17 +19,28 @@ const SESSION = JSON.stringify({
   },
 })
 
-test("remote route loads on intent only, never at startup or while idle", async ({
+test("remote routes load on intent only, never at startup or while idle", async ({
   page,
 }) => {
+  // This spec deliberately spends idle time on two documents and then walks
+  // both Remote intent paths; keep it above the default 30s under full-suite
+  // parallelism.
+  test.setTimeout(60_000)
+
   const routeModuleRequests: string[] = []
-  const remoteRequests: string[] = []
+  const tasksRequests: string[] = []
+  const adminRequests: string[] = []
   page.on("request", (request) => {
     const url = request.url()
     if (/\/src\/routes\/[a-z]+\.tsx/.test(url)) routeModuleRequests.push(url)
-    if (TASKS_REMOTE_ORIGIN.test(url)) remoteRequests.push(url)
+    if (TASKS_REMOTE_ORIGIN.test(url)) tasksRequests.push(url)
+    if (ADMIN_REMOTE_ORIGIN.test(url)) adminRequests.push(url)
   })
 
+  // Scope "no Remote entry at startup" to the cold auth document. After
+  // sign-in the app lands on `/dashboard`, which is (or will become) a tasks
+  // Remote page, so a tasks request after login is legitimate; the admin
+  // Remote must stay cold until its own route is intended.
   await page.goto("/login")
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible()
 
@@ -37,40 +49,45 @@ test("remote route loads on intent only, never at startup or while idle", async 
     routeModuleRequests.some((url) => REGISTER_ROUTE_MODULE.test(url))
   ).toBe(false)
 
-  await login(page, "admin@example.com", "adminpass")
-  // Login lands on the Dashboard. No Remote entry, chunk, or manifest may be
-  // fetched at startup or while the page sits idle.
+  // Idle on the cold document: neither Remote origin is touched.
   await page.waitForTimeout(1000)
-  expect(remoteRequests).toEqual([])
+  expect(tasksRequests).toEqual([])
+  expect(adminRequests).toEqual([])
 
-  // Settling on the Dashboard does not warm Users or Settings.
-  expect(routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))).toBe(
-    false
-  )
+  await login(page, "admin@example.com", "adminpass")
+
+  // Settling on the Dashboard does not warm the admin Remote, Users, or
+  // Settings.
+  await page.waitForTimeout(1000)
+  expect(adminRequests).toEqual([])
   expect(
     routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
   ).toBe(false)
 
-  // Hovering the Tasks link is the intent signal that warms the Remote entry.
+  // Hovering the Tasks link is the intent signal that warms the tasks Remote.
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .hover()
   await expect
-    .poll(() => remoteRequests.some((url) => TASKS_REMOTE_ENTRY.test(url)))
+    .poll(() => tasksRequests.some((url) => TASKS_REMOTE_ENTRY.test(url)))
+    .toBe(true)
+
+  // Hovering the Users link is the intent signal that warms the admin Remote.
+  await page
+    .locator('[data-sidebar="menu-button"]', { hasText: "Users" })
+    .hover()
+  await expect
+    .poll(() => adminRequests.some((url) => ADMIN_REMOTE_ENTRY.test(url)))
     .toBe(true)
 
   await page
-    .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
+    .locator('[data-sidebar="menu-button"]', { hasText: "Users" })
     .click()
-  await expect(page).toHaveURL(/\/tasks$/)
+  await expect(page).toHaveURL(/\/users$/)
   await waitForTable(page)
 
-  // Visiting the Remote route does not warm the Host-local Users or Settings
-  // route chunks.
+  // Visiting the Remote routes does not warm the Host-local Settings chunk.
   await page.waitForTimeout(1000)
-  expect(routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))).toBe(
-    false
-  )
   expect(
     routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
   ).toBe(false)
