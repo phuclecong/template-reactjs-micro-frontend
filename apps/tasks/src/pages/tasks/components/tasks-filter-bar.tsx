@@ -157,7 +157,7 @@ export function TasksFilterBar({
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         placeholder={t("tasks.searchPlaceholder")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
       />
       <ComboboxFilter
         multiple
@@ -166,7 +166,7 @@ export function TasksFilterBar({
         onValueChange={(value) => commit({ status: value })}
         ariaLabel={t("tasks.filters.status")}
         placeholder={t("tasks.filters.status")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
       />
       <ComboboxFilter
         multiple
@@ -175,7 +175,7 @@ export function TasksFilterBar({
         onValueChange={(value) => commit({ priority: value })}
         ariaLabel={t("tasks.filters.priority")}
         placeholder={t("tasks.filters.priority")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
       />
       <ComboboxFilter
         multiple
@@ -184,14 +184,14 @@ export function TasksFilterBar({
         onValueChange={(value) => commit({ assignee: value })}
         ariaLabel={t("tasks.filters.assignee")}
         placeholder={t("tasks.filters.assignee")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
       />
       <DateRangeFilter
         id="tasks-due-date-filter"
         ariaLabel={t("tasks.filters.dueDate")}
         placeholder={t("tasks.filters.dueDatePlaceholder")}
         clearLabel={t("tasks.filters.dueDateClear")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
         value={{ from: values.dueFrom, to: values.dueTo }}
         onChange={(next) =>
           commit({

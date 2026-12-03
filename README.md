@@ -1,4 +1,6 @@
-# React monorepo template
+# React micro frontend template
+
+[Understanding this repository](./docs/understanding-this-repository/README.md)
 
 A runnable reference app composed at runtime from a **Host** and two
 independently deployed **Remotes**. It is built on Refine + React Router 7 +
