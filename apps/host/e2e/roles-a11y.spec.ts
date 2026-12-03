@@ -7,13 +7,13 @@ import {
   scrollRowIntoView,
   seedRoles,
   tableRows,
-  waitForTable,
+  waitForRemoteTable,
 } from "./helpers"
 
 async function openRoles(page: Page) {
   await page.getByRole("link", { name: "Roles" }).click()
   await expect(page).toHaveURL(/\/roles/)
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
 }
 
 async function loginAsAdmin(page: Page) {
@@ -158,7 +158,7 @@ test.describe("administrator", () => {
     // Enough Roles to need a second page; reload so the list refetches.
     await seedRoles(page, 23)
     await page.reload()
-    await waitForTable(page)
+    await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
 
     const pagination = page.getByRole("navigation", { name: "Pagination" })
     const previous = pagination.getByRole("button", { name: "Previous page" })

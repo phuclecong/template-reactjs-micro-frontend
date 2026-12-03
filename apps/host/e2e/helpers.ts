@@ -199,7 +199,13 @@ export function waitForDocumentLoad(page: Page, pathname: RegExp) {
   )
 }
 
-/** Sign in and wait until the dashboard document has loaded. */
+/**
+ * Sign in and wait until the Dashboard Remote is genuinely ready.
+ *
+ * Every signed-in spec starts here, so waiting for the Remote page (heading +
+ * Remote CSS, with the cold-start budget) removes the common "still Loading…"
+ * race before a spec's first assertion.
+ */
 export async function login(page: Page, email: string, password: string) {
   await page.goto("/login")
   await page.getByLabel("Email").fill(email)
@@ -208,22 +214,125 @@ export async function login(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Sign in" }).click()
   await dashboardLoaded
   await expect(page).toHaveURL(/\/dashboard$/)
+  await waitForRemotePage(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Dashboard", exact: true })
+  )
 }
 
 /**
- * Wait for the current list screen's own table.
+ * Where each Remote's own stylesheet proves it executed.
  *
- * React Router keeps the previous screen mounted during a navigation
- * transition. Navigating in from the Dashboard therefore leaves its three
- * sr-only chart tables in the DOM for a moment, making a bare
- * `getByRole("table")` ambiguous (strict-mode violation). Every list screen
- * renders inside `TablePageLayout`, so scope the wait to that frame; this also
- * proves the transition committed.
+ * In dev, Vite injects a `<style data-vite-dev-id>` whose id is the CSS
+ * module's absolute path (for example
+ * `/…/apps/admin/src/styles/remote.css`); in a production preview the
+ * federation preload helper adds a `<link rel="stylesheet">` on the Remote's
+ * origin (dev and preview ports).
  */
-export async function waitForTable(page: Page) {
+export const REMOTE_CSS_SOURCES = {
+  tasks: {
+    devPath: "/apps/tasks/src/styles/remote.css",
+    origins: ["localhost:5174/", "localhost:4174/"],
+  },
+  admin: {
+    devPath: "/apps/admin/src/styles/remote.css",
+    origins: ["localhost:5175/", "localhost:4175/"],
+  },
+} as const
+
+export type RemoteApp = keyof typeof REMOTE_CSS_SOURCES
+
+/**
+ * Remote-backed screens must be given longer than Playwright's default 5s.
+ * Under a fully parallel cold start, the Remote entry, its shared chunks, and
+ * MSW's first identity response can take longer than that; the skeleton keeps
+ * showing `Loading…`, and a 5s assertion fails even though the page would
+ * settle. 15s is the shared readiness budget for every Remote page.
+ */
+export const REMOTE_READY_TIMEOUT = 15_000
+
+/**
+ * True once the Remote's own stylesheet is applied. In dev, Vite injects each
+ * CSS module as a `<style data-vite-dev-id="<module path>">`; in a production
+ * preview, the federation preload helper adds a `<link rel="stylesheet">` on
+ * the Remote origin. Either proves the expose's CSS entry executed, so the
+ * page is styled by the Remote, not only by the Host.
+ */
+async function remoteStylesApplied(
+  page: Page,
+  remote: RemoteApp
+): Promise<boolean> {
+  return page.evaluate((source) => {
+    for (const style of Array.from(
+      document.querySelectorAll("style[data-vite-dev-id]")
+    )) {
+      if (
+        (style.getAttribute("data-vite-dev-id") ?? "").includes(
+          source.devPath
+        )
+      ) {
+        return true
+      }
+    }
+    for (const link of Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')
+    )) {
+      if (
+        source.origins.some((origin) => link.href.includes(origin)) &&
+        link.sheet !== null
+      ) {
+        return true
+      }
+    }
+    return false
+  }, REMOTE_CSS_SOURCES[remote])
+}
+
+/**
+ * Wait for a Remote-backed page to be genuinely ready: its own page marker
+ * (a heading, search box, or other non-table element that proves the
+ * destination route committed, not the previous screen still mounted), its
+ * table, and its Remote stylesheet.
+ *
+ * `ready` proves the destination page rendered; without it a table belonging
+ * to the screen being left could satisfy the wait.
+ */
+export async function waitForRemoteTable(
+  page: Page,
+  remote: RemoteApp,
+  ready?: Locator
+): Promise<void> {
+  if (ready) {
+    await expect(ready).toBeVisible({ timeout: REMOTE_READY_TIMEOUT })
+  }
   await expect(
-    page.locator('[data-slot="table-page-layout"] [data-slot="table"]')
-  ).toBeVisible()
+    page.locator(`${PAGE_FRAME} [data-slot="table"]`)
+  ).toBeVisible({ timeout: REMOTE_READY_TIMEOUT })
+  await expect
+    .poll(() => remoteStylesApplied(page, remote), {
+      message: `Expected the ${remote} Remote stylesheet to be applied`,
+      timeout: REMOTE_READY_TIMEOUT,
+    })
+    .toBe(true)
+}
+
+/**
+ * Wait for a Remote-backed page that has no table (for example the Dashboard):
+ * its page marker and its Remote stylesheet, with the cold-start budget.
+ */
+export async function waitForRemotePage(
+  page: Page,
+  remote: RemoteApp,
+  ready: Locator
+): Promise<void> {
+  await expect(ready).toBeVisible({ timeout: REMOTE_READY_TIMEOUT })
+  await expect
+    .poll(() => remoteStylesApplied(page, remote), {
+      message: `Expected the ${remote} Remote stylesheet to be applied`,
+      timeout: REMOTE_READY_TIMEOUT,
+    })
+    .toBe(true)
 }
 
 /** Open the Tasks list from the sidebar and wait for its table. */
@@ -232,7 +341,11 @@ export async function openTasks(page: Page) {
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Tasks", exact: true })
+  )
 }
 
 /** Sign in, then open the Tasks list. */

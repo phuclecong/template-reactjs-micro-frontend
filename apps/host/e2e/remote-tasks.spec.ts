@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { login, waitForTable } from "./helpers"
+import { login, waitForRemoteTable } from "./helpers"
 
 /**
  * Composed behaviour for the Tasks Remote inside the Host shell: direct load
@@ -14,12 +14,18 @@ test("direct load and refresh of /tasks renders the Remote page", async ({
   await login(page, "admin@example.com", "adminpass")
 
   await page.goto("/tasks")
-  await waitForTable(page)
-  await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible()
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Tasks", exact: true })
+  )
 
   await page.reload()
-  await waitForTable(page)
-  await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible()
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Tasks", exact: true })
+  )
 })
 
 test("sidebar navigation keeps the Host shell mounted around the Remote page", async ({
@@ -36,7 +42,11 @@ test("sidebar navigation keeps the Host shell mounted around the Remote page", a
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Tasks", exact: true })
+  )
 
   expect(
     await page.evaluate(
@@ -51,7 +61,11 @@ test("sidebar navigation keeps the Host shell mounted around the Remote page", a
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Tasks", exact: true })
+  )
   await expect(
     page.getByRole("navigation", { name: "breadcrumb" })
   ).toBeVisible()
@@ -70,8 +84,11 @@ test("locale switching translates the Remote page", async ({ page }) => {
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Công việc" })
     .click()
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Công việc", exact: true })
+  )
 
-  await expect(page.getByRole("heading", { name: "Công việc" })).toBeVisible()
   await expect(page.getByRole("textbox", { name: "Tìm công việc" })).toBeVisible()
 })

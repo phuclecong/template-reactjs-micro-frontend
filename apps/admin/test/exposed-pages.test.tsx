@@ -9,6 +9,9 @@ import { describe, expect, it, vi } from "vitest"
 vi.mock("@/pages/users", () => ({
   UsersView: () => <div data-testid="users-view" />,
 }))
+vi.mock("@/pages/roles", () => ({
+  RolesView: () => <div data-testid="roles-view" />,
+}))
 
 import UsersPage from "../src/exposed/users-page"
 import RolesPage from "../src/exposed/roles-page"
@@ -16,7 +19,7 @@ import RolesPage from "../src/exposed/roles-page"
 /**
  * The admin Remote's exposed pages are the modules the Host imports as
  * `admin/UsersPage` and `admin/RolesPage`. These tests pin their prop contract:
- * both pages take no props. The Roles page is a contract stub until #10.
+ * both pages take no props and render their feature body.
  */
 describe("admin Remote exposed pages", () => {
   it("renders the Users view with the contract's empty props", () => {
@@ -25,9 +28,9 @@ describe("admin Remote exposed pages", () => {
     expect(screen.getByTestId("users-view")).toBeInTheDocument()
   })
 
-  it("renders the Roles stub so the expose exists for the contract", () => {
+  it("renders the Roles view with the contract's empty props", () => {
     render(<RolesPage />)
 
-    expect(screen.getByTestId("roles-page")).toBeInTheDocument()
+    expect(screen.getByTestId("roles-view")).toBeInTheDocument()
   })
 })

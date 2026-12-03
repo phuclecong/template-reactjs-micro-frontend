@@ -5,13 +5,13 @@ import {
   formatLocalDateTime,
   login,
   tableRows,
-  waitForTable,
+  waitForRemoteTable,
 } from "./helpers"
 
 async function openRoles(page: Page) {
   await page.getByRole("link", { name: "Roles" }).click()
   await expect(page).toHaveURL(/\/roles/)
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
 }
 
 test("navigates to Roles and renders the server-paged default view", async ({
@@ -154,7 +154,7 @@ test("restores sort and page size from the URL after reload", async ({
   await expect(rows.nth(0)).toContainText("Writer")
 
   await page.reload()
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
 
   // The URL, not the default updatedAt sort, drives the restored view.
   await expect(page).toHaveURL(/[?&]pageSize=10\b/)

@@ -10,7 +10,7 @@ import { I18nextProvider } from "react-i18next"
 import { MemoryRouter, useLocation } from "react-router-dom"
 import { beforeEach, describe, expect, it } from "vitest"
 
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import { RolesTable } from "@/pages/roles/components/roles-table"
 import type { CurrentUser } from "@workspace/shared-lib/identity"
 import { isAdministratorRoles } from "@workspace/api/policy"

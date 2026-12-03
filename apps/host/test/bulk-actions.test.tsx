@@ -29,7 +29,34 @@ const SELECTED: Row[] = [
   { id: "role_2", title: "Beta" },
 ]
 
+/**
+ * The shared hook is feature-agnostic. This Host suite exercises its lifecycle
+ * with a test-owned prefix; the Roles copy now lives with the admin Remote.
+ */
+const TEST_KEY_PREFIX = "testBulk"
+const TEST_BULK_TRANSLATIONS = {
+  updated: "Roles updated: {{count}}",
+  updatedWithFailures: "Roles updated: {{updated}} · failed: {{failed}}",
+  deleted: "Roles deleted: {{count}}",
+  deletedWithFailures: "Roles deleted: {{deleted}} · failed: {{failed}}",
+  failed: "Bulk action failed",
+  failureRow: "{{title}}: {{reason}}",
+  reasons: {
+    not_found: "not found",
+    referenced: "assigned to a user",
+    system_role: "system role",
+    validation: "invalid value",
+  },
+}
+
 beforeEach(async () => {
+  i18n.addResourceBundle(
+    "en",
+    "translation",
+    { [TEST_KEY_PREFIX]: TEST_BULK_TRANSLATIONS },
+    true,
+    true
+  )
   await i18n.changeLanguage("en")
 })
 
@@ -43,7 +70,7 @@ describe("update lifecycle", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found", "referenced", "system_role", "validation"] as const,
       track,
       describeError: () => "Request failed",
@@ -116,7 +143,7 @@ describe("failure reporting", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found", "referenced", "system_role", "validation"] as const,
       track,
       describeError: () => "Request failed",
@@ -158,7 +185,7 @@ describe("parameterization", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found"] as const,
       track,
       describeError: () => "Request failed",
@@ -217,7 +244,7 @@ describe("delete lifecycle", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found", "system_role"] as const,
       track,
       describeError: () => "Request failed",
@@ -273,7 +300,7 @@ describe("delete lifecycle", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found", "referenced", "system_role", "validation"] as const,
       track,
       describeError: () => "Request failed",
@@ -328,7 +355,7 @@ describe("error and guard behaviour", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found"] as const,
       track,
       describeError,
@@ -365,7 +392,7 @@ describe("error and guard behaviour", () => {
       selected: [] as Row[],
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found"] as const,
       track,
       describeError: () => undefined,
@@ -398,7 +425,7 @@ describe("error and guard behaviour", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found"] as const,
       track: vi.fn(),
       describeError: () => undefined,
@@ -427,7 +454,7 @@ describe("error and guard behaviour", () => {
       selected: SELECTED,
       resource: "roles",
       event: "role.bulk_action",
-      keyPrefix: "roles.bulk",
+      keyPrefix: TEST_KEY_PREFIX,
       reasons: ["not_found"] as const,
       track: vi.fn(),
       describeError: () => undefined,

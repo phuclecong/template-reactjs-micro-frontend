@@ -1,6 +1,6 @@
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test"
 
-import { expectLogicalRowCount, login, rowByText, waitForTable } from "./helpers"
+import { expectLogicalRowCount, login, rowByText, waitForRemoteTable } from "./helpers"
 
 type ConsoleEntry = {
   kind?: string
@@ -35,7 +35,7 @@ async function findEvent(
 async function openRoles(page: Page) {
   await page.getByRole("link", { name: "Roles" }).click()
   await expect(page).toHaveURL(/\/roles/)
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
 }
 
 /** The list is server-filtered; narrow it before asserting on one row. */
@@ -99,7 +99,11 @@ test("a role held by a user cannot be deleted: clear error, row remains", async 
   // Give Alice Member an active demo Role so the server rejects deleting it.
   await page.getByRole("link", { name: "Users" }).click()
   await expect(page).toHaveURL(/\/users$/)
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "admin",
+    page.getByRole("textbox", { name: "Search users" })
+  )
   await page.getByRole("button", { name: "Roles for Alice Member" }).click()
   await page.getByRole("checkbox", { name: "Developer" }).click()
   await page.getByRole("button", { name: "Save" }).click()

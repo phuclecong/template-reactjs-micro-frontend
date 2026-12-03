@@ -6,6 +6,7 @@ const loads = vi.hoisted(() => ({
   dashboard: 0,
   tasks: 0,
   users: 0,
+  roles: 0,
   settings: 0,
   profile: 0,
 }))
@@ -37,6 +38,10 @@ vi.mock("admin/UsersPage", () => {
   loads.users += 1
   return { default: page() }
 })
+vi.mock("admin/RolesPage", () => {
+  loads.roles += 1
+  return { default: page() }
+})
 vi.mock("@/routes/settings", () => {
   loads.settings += 1
   return { SettingsPage: page() }
@@ -60,6 +65,7 @@ describe("route loaders", () => {
       dashboard: 0,
       tasks: 0,
       users: 0,
+      roles: 0,
       settings: 0,
       profile: 0,
     })
@@ -106,6 +112,20 @@ describe("route loaders", () => {
     expect(loads.settings).toBe(before.settings)
 
     const module = await routeLoaders["/users"]()
+    expect(typeof module.default).toBe("function")
+  })
+
+  it("prefetches the admin Remote roles route", async () => {
+    const before = { ...loads }
+
+    await prefetchRoute("/roles")
+
+    expect(loads.roles).toBe(before.roles + 1)
+    expect(loads.users).toBe(before.users)
+    expect(loads.tasks).toBe(before.tasks)
+    expect(loads.settings).toBe(before.settings)
+
+    const module = await routeLoaders["/roles"]()
     expect(typeof module.default).toBe("function")
   })
 

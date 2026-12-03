@@ -1,6 +1,9 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
-import { login, waitForTable } from "./helpers"
+import { login, waitForRemoteTable } from "./helpers"
+
+const USERS_READY = (page: Page) =>
+  page.getByRole("textbox", { name: "Search users" })
 
 /**
  * Composed behaviour for the admin Remote inside the Host shell: direct load
@@ -15,7 +18,7 @@ test("direct load and refresh of /users renders the Remote page", async ({
   await login(page, "admin@example.com", "adminpass")
 
   await page.goto("/users")
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", USERS_READY(page))
   await expect(
     page.getByRole("textbox", { name: "Search users" })
   ).toBeVisible()
@@ -24,9 +27,40 @@ test("direct load and refresh of /users renders the Remote page", async ({
   ).toBeVisible()
 
   await page.reload()
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", USERS_READY(page))
   await expect(
     page.getByRole("textbox", { name: "Search users" })
+  ).toBeVisible()
+})
+
+test("direct load and refresh of /roles renders the Remote page", async ({
+  page,
+}) => {
+  await login(page, "admin@example.com", "adminpass")
+
+  const rolesReady = page.getByRole("heading", { name: "Roles", exact: true })
+
+  await page.goto("/roles")
+  await waitForRemoteTable(page, "admin", rolesReady)
+  await expect(
+    page.getByRole("button", { name: "Create role", exact: true })
+  ).toBeVisible()
+  await expect(page.getByRole("cell", { name: "Member", exact: true })).toBeVisible()
+
+  // Sidebar navigation from another page reaches the same Remote page inside
+  // the mounted shell.
+  await page.getByRole("link", { name: "Settings" }).click()
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible()
+  await page
+    .locator('[data-sidebar="menu-button"]', { hasText: "Roles" })
+    .click()
+  await expect(page).toHaveURL(/\/roles$/)
+  await waitForRemoteTable(page, "admin", rolesReady)
+
+  await page.reload()
+  await waitForRemoteTable(page, "admin", rolesReady)
+  await expect(
+    page.getByRole("button", { name: "Create role", exact: true })
   ).toBeVisible()
 })
 
@@ -44,7 +78,7 @@ test("sidebar navigation keeps the Host shell mounted around the Remote page", a
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Users" })
     .click()
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", USERS_READY(page))
 
   expect(
     await page.evaluate(
@@ -59,7 +93,7 @@ test("sidebar navigation keeps the Host shell mounted around the Remote page", a
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Users" })
     .click()
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", USERS_READY(page))
   await expect(
     page.getByRole("navigation", { name: "breadcrumb" })
   ).toBeVisible()
@@ -71,7 +105,7 @@ test("paginates the Remote Users table", async ({ page }) => {
   // One row per page makes the page transition unambiguous. Seeds sort by
   // name ascending: Alice Member, Bob Multi, John Doe Admin.
   await page.goto("/users?pageSize=1")
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", USERS_READY(page))
   await expect(
     page.getByRole("cell", { name: "Alice Member", exact: true })
   ).toBeVisible()
@@ -100,7 +134,11 @@ test("locale switching translates the Remote page", async ({ page }) => {
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Người dùng" })
     .click()
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "admin",
+    page.getByRole("textbox", { name: "Tìm người dùng" })
+  )
 
   await expect(
     page.getByRole("textbox", { name: "Tìm người dùng" })

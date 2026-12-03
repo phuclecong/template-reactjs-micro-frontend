@@ -1,16 +1,22 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { expectLogicalRowCount, login, rowByText, waitForTable } from "./helpers"
+import {
+  expectLogicalRowCount,
+  login,
+  rowByText,
+  waitForRemoteTable,
+} from "./helpers"
 
 async function openUsers(page: Page) {
   await page.getByRole("link", { name: "Users" }).click()
   await expect(page).toHaveURL(/\/users$/)
-  // Wait for the Users page itself before asserting on the table, otherwise
-  // the Tasks table still mounted during the route transition can match.
-  await expect(
+  // Wait for the Users page itself (its search box) and the Remote CSS, not
+  // just a table that the screen being left could still supply.
+  await waitForRemoteTable(
+    page,
+    "admin",
     page.getByRole("textbox", { name: "Search users" })
-  ).toBeVisible()
-  await waitForTable(page)
+  )
 }
 
 async function openRolesPopover(page: Page, name: string) {

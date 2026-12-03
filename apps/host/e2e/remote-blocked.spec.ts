@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { login, waitForTable } from "./helpers"
+import { login, waitForRemoteTable } from "./helpers"
 
 /**
  * Blocked-Remote recovery. Unlike a Host route chunk, a failed Remote entry is
@@ -77,8 +77,11 @@ test("a blocked Remote entry shows the retry surface and recovers without a relo
 
   await retry.click()
 
-  await waitForTable(page)
-  await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible()
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Tasks", exact: true })
+  )
 
   // Same document: the marker survived, only the initial document load ran,
   // and the retry re-fetched the Remote entry.
@@ -151,10 +154,11 @@ test("a blocked admin entry shows the retry surface and recovers without a reloa
 
   await retry.click()
 
-  await waitForTable(page)
-  await expect(
+  await waitForRemoteTable(
+    page,
+    "admin",
     page.getByRole("textbox", { name: "Search users" })
-  ).toBeVisible()
+  )
 
   expect(
     await page.evaluate(

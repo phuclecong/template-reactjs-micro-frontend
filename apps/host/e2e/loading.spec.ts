@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test"
 
-import { login, waitForTable } from "./helpers"
+import { login, waitForRemoteTable } from "./helpers"
 
 const SETTINGS_ROUTE_MODULE = /\/src\/routes\/settings\.tsx/
 const USERS_ROUTE_MODULE = /\/src\/routes\/users\.tsx/
+const ROLES_ROUTE_MODULE = /\/src\/routes\/roles\.tsx/
 const REGISTER_ROUTE_MODULE = /\/src\/routes\/register\.tsx/
 const TASKS_REMOTE_ORIGIN = /localhost:5174\//
 const TASKS_REMOTE_ENTRY = /localhost:5174\/remoteEntry\.js/
@@ -89,11 +90,18 @@ test("a cold login document fetches no Remote entry; Remote routes load on navig
     .locator('[data-sidebar="menu-button"]', { hasText: "Users" })
     .click()
   await expect(page).toHaveURL(/\/users$/)
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "admin",
+    page.getByRole("textbox", { name: "Search users" })
+  )
 
   // The Users page is the Remote, never a Host-local route module.
   expect(
     routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))
+  ).toBe(false)
+  expect(
+    routeModuleRequests.some((url) => ROLES_ROUTE_MODULE.test(url))
   ).toBe(false)
 })
 

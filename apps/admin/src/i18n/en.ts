@@ -1,7 +1,7 @@
 /**
- * English translations owned by the admin Remote: the Users list. The Host
- * registers only its own slices; these are added to the shared i18next
- * instance by `src/i18n.ts`.
+ * English translations owned by the admin Remote: the Users and Roles lists.
+ * The Host registers only its own slices; these are added to the shared
+ * i18next instance by `src/i18n.ts`.
  */
 export const en = {
   users: {
@@ -33,6 +33,113 @@ export const en = {
     deleted: "User deleted",
     failedDelete: "Failed to delete user",
     rolesLabel: "Roles for {{name}}",
+  },
+  roles: {
+    title: "Roles",
+    create: "Create role",
+    loading: "Loading roles…",
+    empty: "No roles found.",
+    emptyHint: "Roles you create will appear here.",
+    error: "Could not load roles.",
+    retry: "Try again",
+    total: "{{total}} roles",
+    columns: {
+      title: "Title",
+      description: "Description",
+      status: "Status",
+      createdAt: "Created",
+      updatedAt: "Updated",
+    },
+    status: {
+      active: "Active",
+      inactive: "Inactive",
+    },
+    bulk: {
+      actions: "Bulk actions",
+      selected: "{{count}} selected",
+      selectAll: "Select all roles on this page",
+      selectRow: "Select {{title}}",
+      edit: "Edit",
+      delete: "Delete",
+      editTitle: "Edit {{count}} roles",
+      editDescription:
+        "Only description and status change; untouched fields stay as they are.",
+      description: "Description",
+      descriptionPlaceholder: "Leave unchanged",
+      clearDescription: "Clear description",
+      descriptionWillClear: "The description will be cleared.",
+      status: "Status",
+      statusUnchanged: "No change",
+      apply: "Apply changes",
+      deleteTitle: "Delete {{count}} roles?",
+      deleteDescription:
+        "This permanently removes the selected roles. System Roles and roles held by a user cannot be deleted.",
+      deleteConfirm: "Delete roles",
+      updated: "Roles updated: {{count}}",
+      updatedWithFailures: "Roles updated: {{updated}} · failed: {{failed}}",
+      deleted: "Roles deleted: {{count}}",
+      deletedWithFailures: "Roles deleted: {{deleted}} · failed: {{failed}}",
+      failed: "Bulk action failed",
+      failureRow: "{{title}}: {{reason}}",
+      reasons: {
+        not_found: "not found",
+        referenced: "assigned to a user",
+        system_role: "system role",
+        validation: "invalid value",
+      },
+    },
+    actions: "Actions",
+    edit: "Edit",
+    delete: "Delete",
+    deleteTitle: "Delete role?",
+    deleteBody: "Delete {{title}}? This cannot be undone.",
+    deleted: "Role deleted",
+    deleteFailed: "Could not delete the role.",
+    created: "Role created",
+    updated: "Role updated",
+    form: {
+      createTitle: "Create role",
+      editTitle: "Edit role",
+      createAction: "Create role",
+      saveAction: "Save changes",
+      error: "Could not save the role.",
+      duplicateTitle: "A role with this title already exists.",
+    },
+    validation: {
+      titleRequired: "Title is required.",
+      titleTooLong: "Title must be at most 100 characters.",
+      descriptionTooLong: "Description must be at most 500 characters.",
+    },
+    discard: {
+      title: "Discard changes?",
+      body: "Your unsaved changes will be lost.",
+      confirm: "Discard",
+      cancel: "Keep editing",
+    },
+    filters: {
+      label: "Filters",
+      title: "Title",
+      titlePlaceholder: "Filter by title",
+      description: "Description",
+      descriptionPlaceholder: "Filter by description",
+      status: "Status",
+      createdAt: "Created date",
+      updatedAt: "Updated date",
+      createdPlaceholder: "Any created date",
+      updatedPlaceholder: "Any updated date",
+      dateClear: "Clear",
+      activeFilters: "Active filters",
+      clearAll: "Clear all",
+      removeFilter: "Remove {{filter}}",
+      chipTitle: "Title contains: {{value}}",
+      chipDescription: "Description contains: {{value}}",
+      chipStatus: "Status: {{value}}",
+      chipCreatedAt: "Created: {{value}}",
+      chipUpdatedAt: "Updated: {{value}}",
+      dateFrom: "from {{date}}",
+      dateUntil: "until {{date}}",
+      dateRange: "{{from}} – {{to}}",
+    },
   },
 }
 

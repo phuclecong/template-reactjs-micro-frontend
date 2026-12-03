@@ -7,7 +7,7 @@ import { Refine, type DataProvider } from "@refinedev/core"
 import { I18nextProvider } from "react-i18next"
 import { beforeEach, describe, expect, it } from "vitest"
 
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import {
   RoleFormDrawer,
   type RoleFormDrawerHandle,
