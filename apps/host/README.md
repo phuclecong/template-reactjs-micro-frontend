@@ -1,81 +1,118 @@
 # `host` — the Host application
 
-The Host: the user-facing SPA built on Refine + React Router, with an
-authenticated dashboard featuring Dashboard, Tasks, Users,
-Roles, Profile, and Settings pages. Domain-specific code (Dashboard, Tasks,
-Users, Roles, Profile, auth, settings) lives here. It may import from the four
-workspace packages, but never the reverse:
+The Host is the independently deployed application the user opens. It owns the
+App shell, the route table, identity and auth, every Refine provider, the
+Profile and Settings pages, the live SSE transport, and the design tokens +
+preflight. It composes the tasks and admin Remotes at runtime through Module
+Federation; it ships no fallback copy of a Remote page.
 
-| Package                 | What it owns                                                                                                                                                                                                                      |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@workspace/ui`         | Presentational primitives (Button, Dialog, Field, Sidebar, …)                                                                                                                                                                     |
-| `@workspace/shared-lib` | Shared table and write infra: React Router-coupled `useTableShell`, `createTableUrlAdapter`, the bulk-action lifecycle (`useBulkActions`, `useClearIntent`), table parts. It has no domain knowledge and never imports `apps/host` |
-| `@workspace/api`        | The OpenAPI contract, zod schemas, and the MSW-backed mock API                                                                                                                                                                    |
-| `@workspace/date-utils` | Dependency-free local-day ↔ UTC-instant helpers shared by the API, UI, and URL/filter adapters (ADR-0007)                                                                                                                         |
+| Concern it owns                                                                                                                                                                                            | What it composes                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| App shell + sidebar, navigation intent prefetch, route table, auth pages + guards, every Refine provider, Profile, Settings, MSW worker, live SSE transport + live status store, design tokens + preflight | The tasks Remote (`./DashboardPage`, `./TasksPage`) and the admin Remote (`./UsersPage`, `./RolesPage`) via runtime dynamic imports |
+
+It may import from the workspace packages, but never the reverse:
+
+| Package                      | What it owns                                                                                                                                                                                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@workspace/remote-contract` | The Federation contract: Remote names, Exposed modules, prop shapes, and Shared dependencies                                                                                                                                                                                             |
+| `@workspace/ui`              | Presentational primitives (Button, Dialog, Field, Sidebar, …) and the theme contract (`@workspace/ui/theme.css`)                                                                                                                                                                         |
+| `@workspace/shared-lib`      | Shared table and write infra: React Router-coupled `useTableShell`, `createTableUrlAdapter`, the bulk-action lifecycle (`useBulkActions`, `useClearIntent`), `RetryableLazy`/`lazyWithRetry`, `useIntentPrefetch`, table parts. It has no domain knowledge and never imports `apps/host` |
+| `@workspace/api`             | The OpenAPI contract, zod schemas, and the MSW-backed mock API                                                                                                                                                                                                                           |
+| `@workspace/date-utils`      | Dependency-free local-day ↔ UTC-instant helpers shared by the API, UI, and URL/filter adapters (ADR-0007)                                                                                                                                                                                |
+| `@workspace/observability`   | Logger, Analytics session, Business events, error reporting, web vitals                                                                                                                                                                                                                  |
 
 ## Stack
 
 React Router 7 · React 19 · Vite · [Refine](https://refine.dev) (the single
 data/auth backbone) · TanStack Query / Table · react-hook-form + zod · i18next
-(en/vi) · MSW (mock API) · Tailwind / shadcn.
+(en/vi) · MSW (mock API) · Tailwind / shadcn · `@module-federation/vite`.
 
 ## Layout
 
-| Directory         | What lives there                                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `src/`            | Entry (`main.tsx`), the `App` router tree, and the `providers` tree                                                     |
-| `src/routes/`     | Route components, the auth guard, and the app-shell layout                                                              |
-| `src/components/` | Cross-cutting shell — `AppShell`, `AppSidebar`, theme provider, error boundaries, page skeletons, lazy/prefetch helpers |
-| `src/pages/`      | Vertical slices per resource (`dashboard/`, `tasks/`, `users/`, `roles/`, `profile/`, `auth/`, `settings/`)             |
-| `src/providers/`  | Refine providers — data, live, auth, access-control, i18n, notifications, audit                                         |
-| `src/utils/`      | Auth transport, i18n engine, HTTP error/currency helpers                                                                |
-| `test/`           | Vitest unit tests, one per provider/utility                                                                             |
-| `e2e/`            | Playwright specs and shared helpers                                                                                     |
+| Directory         | What lives there                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/`            | Entry (`main.tsx`), the `App` router tree, and the `providers` tree                                                        |
+| `src/routes/`     | Host-owned route components, the auth guards, the app-shell layout, and `route-loaders.ts`                                 |
+| `src/components/` | Cross-cutting shell — `AppShell`, `AppSidebar`, `IntentLink`, theme provider, page skeletons                               |
+| `src/pages/`      | Host-owned vertical slices only: `auth/`, `profile/`, `settings/` (Dashboard, Tasks, Users, and Roles live in the Remotes) |
+| `src/providers/`  | Every Refine provider — data, live, auth, access-control, i18n, notifications, audit                                       |
+| `src/utils/`      | Auth transport, i18n engine + Host translation slices, mock worker, HTTP/currency helpers                                  |
+| `src/types/`      | `remotes.d.ts`, which imports `@workspace/remote-contract/ambient` so the Remote Exposed modules typecheck                 |
+| `test/`           | Vitest unit tests, one per provider/utility; Remote modules are aliased to stubs in `vitest.config.ts`                     |
+| `e2e/`            | Playwright specs and shared helpers; the suite drives the composed Host and both Remotes                                   |
 
 ## Routing
 
-| Route                                     | Renders                                               |
-| ----------------------------------------- | ----------------------------------------------------- |
-| `/`                                       | Redirects to `/dashboard`                             |
-| `/login`, `/register`, `/forgot-password` | Auth forms (`pages/auth`)                             |
-| `/reset-password`                         | Reset form; public so an emailed link always opens    |
-| `/dashboard`                              | `DashboardView` — live Task summary (`DashboardPage`) |
-| `/tasks`                                  | `TasksView` (fullest table example)                   |
-| `/users`                                  | `UsersView` (minimal table example)                   |
-| `/roles`                                  | `RolesView` (table + create/edit/bulk actions)        |
-| `/profile`                                | `ProfileView` (name, read-only email/Roles, password) |
-| `/settings`                               | `SettingsView` (theme, locale, currency)              |
+`src/routes/route-loaders.ts` is the single source of truth for dynamic route
+imports and intent prefetch. Host-owned routes use `import("@/routes/…")`;
+Remote routes use a literal federation import. `App.tsx` wraps each lazy route
+in `RetryableLazy`, so a failed chunk or Remote entry renders a retry surface
+and the shell survives.
+
+| Route                                     | Renders                                                          | Owner        |
+| ----------------------------------------- | ---------------------------------------------------------------- | ------------ |
+| `/`                                       | Redirects to `/dashboard`                                        | Host         |
+| `/login`, `/register`, `/forgot-password` | Auth forms (`pages/auth`)                                        | Host         |
+| `/reset-password`                         | Reset form; public so an emailed link always opens               | Host         |
+| `/dashboard`                              | tasks Remote `./DashboardPage`; the Host passes `{ liveStatus }` | tasks Remote |
+| `/tasks`                                  | tasks Remote `./TasksPage`                                       | tasks Remote |
+| `/users`                                  | admin Remote `./UsersPage`                                       | admin Remote |
+| `/roles`                                  | admin Remote `./RolesPage`                                       | admin Remote |
+| `/profile`                                | `ProfileView` (name, read-only email/Roles, password)            | Host         |
+| `/settings`                               | `SettingsView` (theme, locale, currency)                         | Host         |
 
 Authenticated routes share `src/routes/app-shell-layout.tsx`, which renders the
-sidebar + app shell around the routed page. A `<ProtectedRoute>` guard bounces
+sidebar + App shell around the routed page. A `<ProtectedRoute>` guard bounces
 unauthenticated visitors to `/login`, and `<RedirectIfAuthed>` bounces
 authenticated visitors away from the auth pages.
 
+## Composition and lazy loading
+
+The federation config (`vite.config.ts`) declares `tasks` and `admin` as
+remotes, reads their entry URLs from `VITE_REMOTE_TASKS_URL` and
+`VITE_REMOTE_ADMIN_URL` (local defaults `http://localhost:5174/remoteEntry.js`
+and `http://localhost:5175/remoteEntry.js`), and sets
+`shareStrategy: "loaded-first"`.
+
+- **No Remote entry loads at startup.** `route-loaders.ts` holds literal dynamic
+  imports; nothing a route does not need is imported at module evaluation. The
+  Playwright `loading.spec.ts` asserts a cold document touches neither Remote
+  origin.
+- **Intent prefetch.** `IntentLink` (sidebar and identity menu) calls
+  `prefetchRoute` on hover, keyboard focus, or pointer down. It shares the exact
+  loader the route uses, so intent warms the Remote entry, manifest, and chunks.
+- **Provider sharing.** React, React DOM, React Router, Refine
+  core/router, TanStack Query, i18next, and react-i18next are singleton Shared
+  dependencies on both sides, so a Remote renders inside this provider tree
+  rather than creating a second one.
+- **Live status across the boundary.** The live transport stays in the Host.
+  `/dashboard` renders `DashboardRoute`, which reads `useLiveStatus()` and passes
+  `{ liveStatus }` to the Remote's `./DashboardPage` — the only Exposed module
+  with props.
+
 ## Feature folders
 
-Each user-facing feature is a vertical slice under `src/pages/<feature>/`
-(ADR-0006): an `index.tsx` view as the public entry, with `components/`,
-`hooks/`, and `utils/` added only where needed. A feature's view, table,
-filters, hooks, and local domain types change together, so they live together.
+Each Host-owned user-facing feature is a vertical slice under
+`src/pages/<feature>/` (ADR-0006): an `index.tsx` view as the public entry, with
+`components/`, `hooks/`, and `utils/` added only where needed. The Host keeps
+only the slices that depend on its shell and providers:
 
-| Feature     | Shape                                                              |
-| ----------- | ------------------------------------------------------------------ |
-| `dashboard` | Live KPI cards + Recharts charts over the Task summary             |
-| `tasks`     | Fullest — filters, selection, bulk actions, import/export, dialogs |
-| `users`     | Minimal — one Role filter, shared table shell, no selection        |
-| `roles`     | Table with create/edit, selection, and bulk actions                |
-| `profile`   | Self-service name edit, read-only email/Roles, password change     |
-| `auth`      | Login / Register / Forgot / Reset forms (inline, no dialogs)       |
-| `settings`  | Theme, locale, and currency controls; no table                     |
+| Feature    | Shape                                                          |
+| ---------- | -------------------------------------------------------------- |
+| `auth`     | Login / Register / Forgot / Reset forms (inline, no dialogs)   |
+| `profile`  | Self-service name edit, read-only email/Roles, password change |
+| `settings` | Theme, locale, and currency controls; no table                 |
 
-New resources follow the same recipe — use the existing slices as the
-template.
+Dashboard, Tasks, Users, and Roles are Remote features. The Host keeps no copy
+of them and no feature-specific widths or loading copy: the generic
+`TablePageSkeleton` is the only fallback for a Remote route boundary.
 
 ## Data and providers
 
 Refine is the single backbone for cross-cutting concerns (ADR-0002); everything
 is wired once in `src/providers/index.tsx` and pages fetch through Refine hooks
-(`useList`, `useGetIdentity`, `useCustomMutation`, …).
+(`useList`, `useGetIdentity`, `useCustomMutation`, …). Remotes use the same
+singleton instance and therefore the same QueryClient.
 
 | Provider                  | What it does                                                                                                                                                      |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -143,21 +180,45 @@ real-backend builds contain no demo credential.
 
 ## i18n
 
-Client-side i18next (ADR-0004), resolved without a URL segment. Dictionaries
-live in `utils/translations/en.ts` and `vi.ts`; `vi` is typed
-`Translation = typeof en`, so the two must share every key — drift fails
-typecheck. Add both whenever you add user-facing strings.
+Client-side i18next (ADR-0004), resolved without a URL segment. The Host owns
+the engine and its own dictionaries in `utils/translations/en.ts` and `vi.ts`:
+common, combobox, datePicker, dateRange, table, shell, login, google,
+forgotPassword, resetPassword, register, profile, settings, error, and
+validation. `vi` is typed `Translation = typeof en`, so the two must share every
+key — drift fails typecheck. Add both whenever you add user-facing Host strings.
+
+Each Remote owns its own translation slices and registers them into the shared
+i18next instance from its Exposed page (see
+[`apps/tasks`](../tasks/README.md) and [`apps/admin`](../admin/README.md)). The
+Host never imports a Remote's translation files and never calls `init` on a
+Remote's behalf.
 
 ## Commands
 
 Run from the repo root with `--filter`:
 
-| Command                       | What it does                |
-| ----------------------------- | --------------------------- |
-| `pnpm --filter host dev`       | Start the Vite dev server   |
-| `pnpm --filter host build`     | Production build            |
-| `pnpm --filter host typecheck` | `tsc -b`                    |
-| `pnpm --filter host lint`      | ESLint                      |
-| `pnpm --filter host format`    | Prettier                    |
-| `pnpm --filter host test`      | Vitest unit tests           |
-| `pnpm --filter host test:e2e`  | Playwright end-to-end tests |
+| Command                                | What it does                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter host dev`               | Start the Vite dev server on 5173.                                                                                        |
+| `pnpm --filter host build`             | Production build (`tsc -b && vite build`).                                                                                |
+| `pnpm --filter host preview`           | Serve the production build on 4173.                                                                                       |
+| `pnpm --filter host typecheck`         | `tsc -b`.                                                                                                                 |
+| `pnpm --filter host lint`              | ESLint.                                                                                                                   |
+| `pnpm --filter host format`            | Prettier.                                                                                                                 |
+| `pnpm --filter host test`              | Vitest unit tests.                                                                                                        |
+| `pnpm --filter host test:e2e`          | Playwright end-to-end tests against the composed Host + both Remotes.                                                     |
+| `pnpm --filter host perf`              | Build, then check the Host's per-route JS/CSS byte budgets.                                                               |
+| `pnpm --filter host perf:startup`      | Assert the built Host fetches no Remote entry at startup.                                                                 |
+| `pnpm --filter host verify:real-build` | Build both modes and verify no MSW chunk ships in the real-backend build, and that the federation sharing contract holds. |
+
+`pnpm --filter host test:e2e` uses `apps/host/playwright.config.ts`, whose
+`webServer` array starts `tasks` (5174), `admin` (5175), and `host` (5173)
+before the suite runs. The Host's Vitest suite aliases the Remote module
+specifiers to stubs (`test/stubs/`); the Remote suites and the composed e2e
+cover the real pages.
+
+## Deployment
+
+The Host is one of three Vercel projects. See
+[`docs/deployment.md`](../../docs/deployment.md) for environment variables,
+caching/CORS, publish order, and rollback.

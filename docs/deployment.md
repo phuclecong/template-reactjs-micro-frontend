@@ -11,14 +11,18 @@ React (Vite) applications:
 
 Each is a static build. The Host composes the Remotes at runtime over Module
 Federation, so the three are deployed as three separate projects and each gets
-its own stable URL. They do not need to be deployed together.
+its own stable URL. They do not need to be deployed together. A fourth Remote
+follows the same rules; the step-by-step procedure is in
+[adding-a-remote.md](adding-a-remote.md).
 
 > **Status:** no production environment is provisioned in this repository, and
 > none is created by the tooling. This document describes how to deploy the
 > three apps to [Vercel](https://vercel.com) when projects are set up. CI (see
 > [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs lint,
-> typecheck, unit tests, build, Storybook interaction tests, performance
-> budgets, and Playwright e2e on every PR, but does **not** deploy.
+> typecheck, unit tests, build, the federation manifest guard
+> (`pnpm --filter @workspace/remote-contract verify:manifests`),
+> `pnpm --filter host verify:real-build`, Storybook interaction tests,
+> performance budgets, and Playwright e2e on every PR, but does **not** deploy.
 
 ## Vercel projects
 
@@ -142,6 +146,24 @@ visible clients pick up the new build. Their referenced chunks must already
 exist, otherwise a host that loads the new entry immediately requests a 404. On
 Vercel, each deployment is immutable and the alias move is the cut-over, so the
 practical rule is: deploy, verify the manifest's assets, then promote the alias.
+
+### Verifying before publishing
+
+Run the same gates CI runs before promoting an alias:
+
+```bash
+pnpm build
+pnpm --filter @workspace/remote-contract verify:manifests
+pnpm --filter host verify:real-build
+```
+
+`verify:manifests` fails if any built Remote's `mf-manifest.json` does not
+expose exactly the modules declared in the Federation contract
+([`packages/remote-contract`](../packages/remote-contract/)). `verify:real-build`
+builds the Host in both mock and real-backend modes, confirms no MSW chunk ships
+in the real-backend build, and checks the shared-singleton contract. After the
+deploy, confirm the deployed `mf-manifest.json` references assets that already
+exist before moving the alias.
 
 ### Stable URLs and redeploys
 
