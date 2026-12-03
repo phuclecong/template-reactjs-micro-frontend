@@ -5,7 +5,6 @@ import { DEFAULT_PAGE_SIZE } from "@workspace/shared-lib/hooks/table-defaults"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { ROLE_SKELETON_COLUMN_WIDTHS } from "@/pages/roles/utils/column-widths"
-import { USER_SKELETON_COLUMN_WIDTHS } from "@/pages/users/utils/column-widths"
 
 /**
  * Page-shaped loading surfaces. They reserve the layout the real screen will
@@ -117,12 +116,11 @@ export function AppShellSkeleton() {
  */
 const GENERIC_TABLE_COLUMN_WIDTHS = [240, 240, 160, 160, 140, 120]
 
-/** Local (not yet extracted) route shapes for `TablePageSkeleton`. */
+/**
+ * Local (not yet extracted) route shapes for `TablePageSkeleton`. Users moved
+ * to the admin Remote in #9; Roles remains Host-local until #10.
+ */
 const TABLE_PAGE_DETAILS = {
-  users: {
-    columnWidths: USER_SKELETON_COLUMN_WIDTHS,
-    loadingKey: "users.loading",
-  },
   roles: {
     columnWidths: ROLE_SKELETON_COLUMN_WIDTHS,
     loadingKey: "roles.loading",
@@ -131,9 +129,9 @@ const TABLE_PAGE_DETAILS = {
 
 /**
  * Table page skeleton. It is the generic fallback for every Remote route
- * boundary (no `kind`) and keeps the Users/Roles shapes for the Host-local
- * routes still served from this app. The generic branch uses `common.loading`
- * and neutral widths, never a feature's column widths or loading copy.
+ * boundary (no `kind`) and keeps the Roles shape for the Host-local route
+ * still served from this app. The generic branch uses `common.loading` and
+ * neutral widths, never a feature's column widths or loading copy.
  */
 export function TablePageSkeleton({
   kind,

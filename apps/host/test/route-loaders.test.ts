@@ -33,9 +33,9 @@ vi.mock("tasks/TasksPage", () => {
   loads.tasks += 1
   return { default: page() }
 })
-vi.mock("@/routes/users", () => {
+vi.mock("admin/UsersPage", () => {
   loads.users += 1
-  return { UsersPage: page() }
+  return { default: page() }
 })
 vi.mock("@/routes/settings", () => {
   loads.settings += 1
@@ -93,6 +93,19 @@ describe("route loaders", () => {
     expect(loads.profile).toBe(1)
 
     const module = await routeLoaders["/profile"]()
+    expect(typeof module.default).toBe("function")
+  })
+
+  it("prefetches the admin Remote users route", async () => {
+    const before = { ...loads }
+
+    await prefetchRoute("/users")
+
+    expect(loads.users).toBe(before.users + 1)
+    expect(loads.tasks).toBe(before.tasks)
+    expect(loads.settings).toBe(before.settings)
+
+    const module = await routeLoaders["/users"]()
     expect(typeof module.default).toBe("function")
   })
 

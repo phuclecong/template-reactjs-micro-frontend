@@ -14,6 +14,9 @@ export default defineConfig({
       "tasks/DashboardPage": fileURLToPath(
         new URL("./test/stubs/dashboard-page.tsx", import.meta.url)
       ),
+      "admin/UsersPage": fileURLToPath(
+        new URL("./test/stubs/users-page.tsx", import.meta.url)
+      ),
       // `@refinedev/react-table` imports the extensionless CommonJS subpath
       // `lodash/isEqual`; Vite's ESM resolver requires the file extension.
       "lodash/isEqual": "lodash/isEqual.js",

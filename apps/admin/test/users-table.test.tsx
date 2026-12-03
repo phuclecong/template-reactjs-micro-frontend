@@ -18,7 +18,7 @@ import { I18nextProvider } from "react-i18next"
 import { MemoryRouter, useLocation } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import { UsersTable } from "@/pages/users/components/users-table"
 import type { CurrentUser } from "@workspace/shared-lib/identity"
 import { USER_SKELETON_COLUMN_WIDTHS } from "@/pages/users/utils/column-widths"

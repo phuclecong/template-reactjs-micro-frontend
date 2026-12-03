@@ -77,7 +77,7 @@ describe("page skeletons", () => {
   })
 
   it("renders the table skeleton inside the shared viewport-fitted page frame", () => {
-    const { container } = renderWithI18n(<TablePageSkeleton kind="users" />)
+    const { container } = renderWithI18n(<TablePageSkeleton kind="roles" />)
 
     const frame = container.querySelector<HTMLElement>(
       '[data-slot="table-page-layout"]'
@@ -96,23 +96,6 @@ describe("page skeletons", () => {
     expect(footer).not.toBeNull()
     expect(grid?.parentElement).toBe(footer?.parentElement)
     expect(grid?.nextElementSibling).toBe(footer)
-  })
-
-  it("reserves the Users table columns and announces users loading", () => {
-    const { container } = renderWithI18n(<TablePageSkeleton kind="users" />)
-
-    expect(screen.getByRole("status")).toHaveTextContent("Loading users…")
-
-    const cells = container.querySelectorAll(
-      '[data-slot="table-skeleton-row"] [data-slot="table-skeleton-cell"]'
-    )
-    expect(
-      Array.from(cells)
-        .slice(0, 4)
-        .map((cell) =>
-          Number((cell as HTMLElement).style.width.replace("px", ""))
-        )
-    ).toEqual([220, 300, 160, 100])
   })
 
   it("announces loading on the settings page skeleton", () => {
