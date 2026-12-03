@@ -104,7 +104,7 @@ duplicated and a future resource chooses gating in the shell.
   `en`/`vi` dictionaries keep the wording, so shared-lib carries no English or
   Vietnamese strings.
 - The shared-lib boundary is preserved at the dependency level: `useBulkActions`
-  does not import from `apps/web`, and the app supplies `track` and
+  does not import from `apps/host`, and the app supplies `track` and
   `describeError` as injected functions, keeping observability and HTTP-error
   policy in the app. The module does deliberately own the bulk write envelope —
   default update `{ ids, ...patch }`, default delete `{ ids }`, and response

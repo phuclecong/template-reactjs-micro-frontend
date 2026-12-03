@@ -13,7 +13,7 @@ The authenticated pages live at top-level paths — `/tasks`, `/users`, `/settin
 ## Amendments
 
 - The `/dashboard/*` legacy aliases described above were removed when the feature
-  slices moved under `apps/web/src/pages/`; only the flat top-level routes
+  slices moved under `apps/host/src/pages/`; only the flat top-level routes
   (`/dashboard`, `/tasks`, `/users`, `/roles`, `/settings`, `/profile`) remain.
 - `/dashboard` now renders the live Task summary (ADR-0027), not a heading-only
   placeholder. The decision to keep it as the authenticated home is unchanged.

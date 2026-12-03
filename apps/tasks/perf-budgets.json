@@ -1,0 +1,10 @@
+{
+  "./TasksPage": {
+    "jsBytes": 211492,
+    "cssBytes": 13973
+  },
+  "./DashboardPage": {
+    "jsBytes": 157579,
+    "cssBytes": 13973
+  }
+}

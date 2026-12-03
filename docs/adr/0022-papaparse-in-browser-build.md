@@ -11,7 +11,7 @@ newlines.
 ## Decision
 
 Remove the `papaparse` alias and add `papaparse` and its types as direct
-dependencies of `apps/web`. The stub existed only to keep a dependency of an
+dependencies of `apps/host`. The stub existed only to keep a dependency of an
 unused hook out of the build; `useExport` is no longer unused.
 
 ## Consequences

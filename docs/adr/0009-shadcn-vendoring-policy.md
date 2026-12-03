@@ -28,7 +28,7 @@ survives as theme rather than as edits scattered through every file.
 
 ## Consequences
 
-- Additions run from `packages/ui` with `style: "base-nova"`. The `apps/web`
+- Additions run from `packages/ui` with `style: "base-nova"`. The `apps/host`
   `components.json` mirrors the aliases for CLI resolution and must stay in sync.
 - Primitives import `cn` from the `cn` package, because that is what the registry
   emits; `packages/ui/src/lib/utils.ts` stays as the configured alias and
@@ -46,3 +46,11 @@ survives as theme rather than as edits scattered through every file.
   seam that composes the primitive, never inside it.
 - Density, radius, focus-ring width, and palette changes are CSS. Adding a
   component no longer requires restyling its file.
+- The theme contract is split for the microfrontend Host/Remote topology
+  (ADR-0028). `packages/ui/src/styles/theme.css` owns the `@theme inline`
+  mappings (including the structural zero-radius mappings), `@custom-variant
+  dark`, and the animation theme; it contains no palette values. The Host's
+  `globals.css` owns the `:root`/`.dark` token values, preflight, and the single
+  unlayered `data-slot`-keyed deviation layer. A Remote imports the theme
+  contract plus Tailwind utilities only, so visual deviation remains a Host
+  release and cannot drift per Remote.

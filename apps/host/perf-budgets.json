@@ -1,0 +1,36 @@
+{
+  "*": {
+    "jsBytes": 376588,
+    "cssBytes": 15464
+  },
+  "/login": {
+    "jsBytes": 411238
+  },
+  "/register": {
+    "jsBytes": 411197
+  },
+  "/forgot-password": {
+    "jsBytes": 410703
+  },
+  "/reset-password": {
+    "jsBytes": 410418
+  },
+  "/dashboard": {
+    "jsBytes": 377203
+  },
+  "/tasks": {
+    "jsBytes": 377199
+  },
+  "/users": {
+    "jsBytes": 377199
+  },
+  "/roles": {
+    "jsBytes": 377199
+  },
+  "/settings": {
+    "jsBytes": 376588
+  },
+  "/profile": {
+    "jsBytes": 411342
+  }
+}
