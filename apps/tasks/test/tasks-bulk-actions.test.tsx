@@ -7,7 +7,7 @@ import {
   type TaskBulkPatch,
 } from "@/pages/tasks/hooks/use-task-bulk-actions"
 import { track } from "@workspace/observability"
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import {
   createBulkHarness,
   type BulkCustomCall,

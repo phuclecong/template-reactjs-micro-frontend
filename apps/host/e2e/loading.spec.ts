@@ -5,6 +5,8 @@ import { login, waitForTable } from "./helpers"
 const SETTINGS_ROUTE_MODULE = /\/src\/routes\/settings\.tsx/
 const USERS_ROUTE_MODULE = /\/src\/routes\/users\.tsx/
 const REGISTER_ROUTE_MODULE = /\/src\/routes\/register\.tsx/
+const TASKS_REMOTE_ORIGIN = /localhost:5174\//
+const TASKS_REMOTE_ENTRY = /localhost:5174\/remoteEntry\.js/
 
 const SESSION = JSON.stringify({
   token: "e2e-loading-token",
@@ -16,13 +18,15 @@ const SESSION = JSON.stringify({
   },
 })
 
-test("route chunks load on intent only, never at startup or while idle", async ({
+test("remote route loads on intent only, never at startup or while idle", async ({
   page,
 }) => {
   const routeModuleRequests: string[] = []
+  const remoteRequests: string[] = []
   page.on("request", (request) => {
     const url = request.url()
     if (/\/src\/routes\/[a-z]+\.tsx/.test(url)) routeModuleRequests.push(url)
+    if (TASKS_REMOTE_ORIGIN.test(url)) remoteRequests.push(url)
   })
 
   await page.goto("/login")
@@ -34,14 +38,35 @@ test("route chunks load on intent only, never at startup or while idle", async (
   ).toBe(false)
 
   await login(page, "admin@example.com", "adminpass")
-  // Login lands on the Dashboard, so navigate to Tasks explicitly.
+  // Login lands on the Dashboard. No Remote entry, chunk, or manifest may be
+  // fetched at startup or while the page sits idle.
+  await page.waitForTimeout(1000)
+  expect(remoteRequests).toEqual([])
+
+  // Settling on the Dashboard does not warm Users or Settings.
+  expect(routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))).toBe(
+    false
+  )
+  expect(
+    routeModuleRequests.some((url) => SETTINGS_ROUTE_MODULE.test(url))
+  ).toBe(false)
+
+  // Hovering the Tasks link is the intent signal that warms the Remote entry.
+  await page
+    .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
+    .hover()
+  await expect
+    .poll(() => remoteRequests.some((url) => TASKS_REMOTE_ENTRY.test(url)))
+    .toBe(true)
+
   await page
     .locator('[data-sidebar="menu-button"]', { hasText: "Tasks" })
     .click()
   await expect(page).toHaveURL(/\/tasks$/)
   await waitForTable(page)
 
-  // Settling on Tasks does not warm Users or Settings.
+  // Visiting the Remote route does not warm the Host-local Users or Settings
+  // route chunks.
   await page.waitForTimeout(1000)
   expect(routeModuleRequests.some((url) => USERS_ROUTE_MODULE.test(url))).toBe(
     false

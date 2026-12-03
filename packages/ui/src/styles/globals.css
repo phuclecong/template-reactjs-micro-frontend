@@ -1,3 +1,13 @@
+/*
+ * Layer order is declared before Tailwind so a Remote's utility sheet can slot
+ * in *below* the Host's utilities. Without this, a Remote-injected
+ * `.hidden{display:none}` (emitted in the shared `utilities` layer and loaded
+ * after this stylesheet) would override a Host `md:block` on the same element,
+ * because equal-specificity rules in one layer resolve by source order. The
+ * Host owns the shell, so its utilities must win; the Remote's sheet imports
+ * into `remote-utilities` instead.
+ */
+@layer theme, base, components, remote-utilities, utilities;
 @import "tailwindcss";
 @import "./theme.css";
 

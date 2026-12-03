@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { I18nextProvider } from "react-i18next"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import { TasksBulkEditSheet } from "@/pages/tasks/components/tasks-bulk-edit-sheet"
 
 const USERS = [

@@ -61,26 +61,23 @@ describe("auth and shell skeletons", () => {
 })
 
 describe("page skeletons", () => {
-  it("reserves the Tasks table columns and page size while the route loads", () => {
-    const { container } = renderWithI18n(<TablePageSkeleton kind="tasks" />)
+  it("renders a generic table fallback for Remote route boundaries", () => {
+    const { container } = renderWithI18n(<TablePageSkeleton />)
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading tasks…")
+    // The generic fallback uses shared copy and never a feature's loading key.
+    expect(screen.getByRole("status")).toHaveTextContent("Loading…")
     expect(screen.queryByRole("table")).toBeNull()
     expect(screen.queryByRole("columnheader")).toBeNull()
 
     const rows = container.querySelectorAll('[data-slot="table-skeleton-row"]')
     expect(rows).toHaveLength(30)
-
-    const cells = rows[0].querySelectorAll('[data-slot="table-skeleton-cell"]')
     expect(
-      Array.from(cells).map((cell) =>
-        Number((cell as HTMLElement).style.width.replace("px", ""))
-      )
-    ).toEqual([36, 360, 320, 120, 120, 180, 200, 140])
+      container.querySelector('[data-slot="table-page-layout"]')
+    ).not.toBeNull()
   })
 
   it("renders the table skeleton inside the shared viewport-fitted page frame", () => {
-    const { container } = renderWithI18n(<TablePageSkeleton kind="tasks" />)
+    const { container } = renderWithI18n(<TablePageSkeleton kind="users" />)
 
     const frame = container.querySelector<HTMLElement>(
       '[data-slot="table-page-layout"]'

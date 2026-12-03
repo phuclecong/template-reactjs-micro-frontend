@@ -6,7 +6,7 @@ import { I18nextProvider } from "react-i18next"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { CrudFilter } from "@refinedev/core"
 
-import i18n from "@/utils/i18n"
+import i18n from "./i18n"
 import { TasksFilterBar } from "@/pages/tasks/components/tasks-filter-bar"
 import {
   EMPTY_TASK_FILTERS,
