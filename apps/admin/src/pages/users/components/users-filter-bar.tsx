@@ -40,7 +40,7 @@ export function UsersFilterBar({
         value={searchValue}
         onChange={(event) => onSearchChange(event.target.value)}
         placeholder={t("users.searchPlaceholder")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
       />
       <ComboboxFilter
         multiple={false}
@@ -49,7 +49,7 @@ export function UsersFilterBar({
         onValueChange={onRoleChange}
         ariaLabel={t("users.filters.role")}
         placeholder={t("users.filters.role")}
-        className="h-7 w-full sm:w-56"
+        className="h-7 w-full sm:max-w-56"
       />
     </FilterBar>
   )

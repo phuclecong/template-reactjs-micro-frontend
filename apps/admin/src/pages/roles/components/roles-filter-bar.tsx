@@ -155,14 +155,14 @@ export function RolesFilterBar({
         placeholder={t("roles.filters.titlePlaceholder")}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
       />
       <Input
         aria-label={t("roles.filters.description")}
         placeholder={t("roles.filters.descriptionPlaceholder")}
         value={description}
         onChange={(event) => setDescription(event.target.value)}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
       />
       <ComboboxFilter
         multiple
@@ -171,14 +171,14 @@ export function RolesFilterBar({
         onValueChange={(value) => commit({ status: value })}
         ariaLabel={t("roles.filters.status")}
         placeholder={t("roles.filters.status")}
-        className="w-full sm:w-40"
+        className="w-full sm:max-w-56"
       />
       <DateRangeFilter
         id="roles-created-at-filter"
         ariaLabel={t("roles.filters.createdAt")}
         placeholder={t("roles.filters.createdPlaceholder")}
         clearLabel={t("roles.filters.dateClear")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
         value={{ from: values.createdAtFrom, to: values.createdAtTo }}
         onChange={(next) =>
           commit({
@@ -192,7 +192,7 @@ export function RolesFilterBar({
         ariaLabel={t("roles.filters.updatedAt")}
         placeholder={t("roles.filters.updatedPlaceholder")}
         clearLabel={t("roles.filters.dateClear")}
-        className="w-full sm:w-56"
+        className="w-full sm:max-w-56"
         value={{ from: values.updatedAtFrom, to: values.updatedAtTo }}
         onChange={(next) =>
           commit({
