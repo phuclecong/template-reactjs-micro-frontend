@@ -1,15 +1,24 @@
 #!/usr/bin/env node
 // Builds both deployment modes and proves the real-backend build excludes the
-// mock backend, and that the initial bundle respects its chunk contract:
+// mock backend, and that the federated build keeps its sharing contract:
 //
 //   1. mock build (no VITE_API_URL) — the artifact `pnpm perf` audits. It must
 //      contain the dynamic MSW chunk and must not preload it. Its entry chunk
 //      must be app code only and under 150 kB, no emitted chunk may exceed
-//      500 kB, every vendor family must be intact, and `index.html` must
-//      reference exactly the initial closure.
+//      500 kB, the initial closure must stay free of route-only packages, and
+//      no module may be emitted into two chunks (a duplicate instance).
 //   2. real-backend build (VITE_API_URL set) into the gitignored `dist/real`.
 //      It must contain no MSW worker/handlers chunk, no MSW runtime code in
 //      any emitted script, and no preload/modulepreload reference to one.
+//
+// Module Federation owns chunking on Vite 8 (see ADR-0017 and ADR-0028), so
+// the old `vendor-react`/`vendor-router`/`vendor-i18n` family assertions no
+// longer describe the graph: the plugin moves shared modules into
+// `__loadShare__`/`__prebuild__` chunks. The replacement checks the intended
+// sharing instead: the Host and every built Remote manifest declare the
+// contract's shared singletons, at one version, exactly once; the Remotes
+// declare no remotes of their own; and the Host's chunk graph carries no
+// duplicated module id.
 //
 // Vite-only builds are enough here: `pnpm typecheck` is a separate CI gate and
 // this script asserts emitted assets. The outDir is gitignored so Tailwind's
@@ -22,6 +31,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs"
+import { createRequire } from "node:module"
 import { join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
@@ -29,13 +39,17 @@ import { build } from "vite"
 
 import {
   FORBIDDEN_IN_INITIAL,
-  VENDOR_FAMILIES,
-  VENDOR_GROUPS,
   isNodeModule,
   packageNameOf,
 } from "./vendor-groups.mjs"
 
 const APP_DIR = fileURLToPath(new URL("../..", import.meta.url))
+const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url))
+const CONTRACT_SOURCE = join(
+  REPO_ROOT,
+  "packages/remote-contract/src/index.ts"
+)
+const REMOTE_APPS = ["tasks", "admin"]
 const MOCK_OUT_DIR = "dist"
 const REAL_OUT_DIR = "dist/real"
 const REAL_API_URL = "http://example.test/api"
@@ -48,6 +62,15 @@ const MSW_MARKERS = [
   "msw/browser",
   "dataHandlers",
 ]
+
+/**
+ * Federation runtime assets the plugin injects into `index.html` outside the
+ * Vite manifest: the HTML bootstrap, host init, the same-origin local
+ * container, and the local shared import map. They are allowed preloads; a
+ * *route* chunk outside the static closure is still a leak.
+ */
+const MF_RUNTIME_ASSET =
+  /^(?:assets\/(?:mf-entry-bootstrap-.+|hostInit-.+|pendingShares-.+|_virtual_mf-localSharedImportMap_.+)|remoteEntry\.js)$/
 
 /** Manifest entries that describe a mock-worker chunk (mock build only). */
 export function findMswManifestEntries(manifest) {
@@ -78,7 +101,6 @@ export function findMswReferencesInHtml(html) {
 
 export const CHUNK_SIZE_LIMIT = 500_000
 export const ENTRY_SIZE_LIMIT = 150_000
-export const MAX_FAMILY_CHUNK_SIZE = 250_000
 
 function assertNoProblems(title, problems) {
   if (problems.length) {
@@ -156,7 +178,8 @@ export function findReferencedScripts(html) {
 
 /**
  * Throws if a route-only package leaks into a chunk the entry loads, or if
- * `index.html` references anything other than the static import closure.
+ * `index.html` preloads a route chunk outside the static import closure. The
+ * federation plugin's own bootstrap assets are exempt from the second check.
  */
 export function assertInitialClosure({ manifest, html, report }) {
   const closure = initialClosure(manifest)
@@ -183,7 +206,7 @@ export function assertInitialClosure({ manifest, html, report }) {
   }
 
   for (const file of referenced) {
-    if (!closure.has(file)) {
+    if (!closure.has(file) && !MF_RUNTIME_ASSET.test(file)) {
       problems.push(
         `index.html references ${file}, which is outside the initial closure`
       )
@@ -193,66 +216,161 @@ export function assertInitialClosure({ manifest, html, report }) {
   assertNoProblems("Initial closure assertion failed", problems)
 }
 
-/** Every emitted chunk named after a vendor family, sorted. */
-export function findFamilyChunks(report, family) {
-  return Object.keys(report)
-    .filter((file) => {
-      const base = file.split("/").pop() ?? ""
-      return base.startsWith(`${family}-`) && base.endsWith(".js")
-    })
-    .sort()
-}
+/**
+ * Reads the contract's `SHARED_DEPENDENCIES` keys. The contract is TypeScript
+ * source with no runtime export of its type-level slices, so it is parsed
+ * rather than imported; this keeps the verifier's expected list from drifting
+ * from the single source of truth.
+ */
+export function sharedNamesFromSource(source) {
+  const typescript = createRequire(import.meta.url)("typescript")
+  const sourceFile = typescript.createSourceFile(
+    CONTRACT_SOURCE,
+    source,
+    typescript.ScriptTarget.Latest,
+    true
+  )
 
-function vendorFamilyProblems(report, sizes) {
-  const problems = []
+  for (const statement of sourceFile.statements) {
+    if (!typescript.isVariableStatement(statement)) continue
+    for (const declaration of statement.declarationList.declarations) {
+      if (!typescript.isIdentifier(declaration.name)) continue
+      if (declaration.name.text !== "SHARED_DEPENDENCIES") continue
 
-  for (const group of VENDOR_GROUPS) {
-    const files = findFamilyChunks(report, group.name)
-    if (!files.length) {
-      problems.push(`${group.name}: no emitted vendor chunk found`)
-      continue
-    }
-
-    const label = group.name.replace(/^vendor-/, "")
-    const containsFamily = files.some((file) =>
-      (report[file] ?? []).some((moduleId) => group.test(moduleId))
-    )
-    if (!containsFamily) {
-      problems.push(
-        `${group.name} (${files.join(", ")}) contains no ${label} package`
-      )
-    }
-
-    for (const file of files) {
-      const bytes = sizes[file]
-      if (!Number.isFinite(bytes)) {
-        problems.push(missingSizeProblem(file))
-      } else if (bytes > MAX_FAMILY_CHUNK_SIZE) {
-        problems.push(
-          `${group.name} (${file}) is ${bytes} B, above the ${MAX_FAMILY_CHUNK_SIZE} B family ceiling`
-        )
+      let initializer = declaration.initializer
+      while (
+        initializer &&
+        (typescript.isSatisfiesExpression(initializer) ||
+          typescript.isAsExpression(initializer) ||
+          typescript.isParenthesizedExpression(initializer))
+      ) {
+        initializer = initializer.expression
       }
+      if (!initializer || !typescript.isObjectLiteralExpression(initializer))
+        continue
+
+      return initializer.properties
+        .filter(typescript.isPropertyAssignment)
+        .filter(
+          (property) =>
+            typescript.isIdentifier(property.name) ||
+            typescript.isStringLiteralLike(property.name)
+        )
+        .map((property) => property.name.text)
     }
   }
 
-  return problems
+  throw new Error(
+    `Could not read SHARED_DEPENDENCIES from ${CONTRACT_SOURCE}; expected an object literal.`
+  )
+}
+
+function readContractSharedNames() {
+  return sharedNamesFromSource(readFileSync(CONTRACT_SOURCE, "utf8"))
+}
+
+/** Module ids emitted into more than one chunk, sorted by module id. */
+export function findDuplicateModules(report) {
+  const filesByModule = new Map()
+  for (const [file, modules] of Object.entries(report)) {
+    for (const moduleId of modules) {
+      const files = filesByModule.get(moduleId) ?? []
+      files.push(file)
+      filesByModule.set(moduleId, files)
+    }
+  }
+
+  return [...filesByModule.entries()]
+    .filter(([, files]) => files.length > 1)
+    .map(([moduleId, files]) => ({ module: moduleId, files: [...files].sort() }))
+    .sort((a, b) => a.module.localeCompare(b.module))
 }
 
 /**
- * Throws unless every vendor family has at least one chunk, one of those
- * chunks contains a module from the family's packages, and every family chunk
- * is within the emitted-byte ceiling.
+ * Throws if an emitted module id appears in two chunks. In a federated build
+ * that is the artifact signature of a duplicated framework instance: the
+ * same React/Refine module shipped twice instead of resolved through one
+ * shared singleton.
  */
-export function assertVendorFamilies({ report, sizes }) {
+export function assertNoDuplicateModules(report) {
+  const duplicates = findDuplicateModules(report)
   assertNoProblems(
-    "Vendor family assertion failed",
-    vendorFamilyProblems(report, sizes)
+    "Duplicate module assertion failed",
+    duplicates.map(
+      (duplicate) =>
+        `${duplicate.module} is duplicated across chunks (${duplicate.files.join(", ")})`
+    )
   )
 }
 
 /**
- * Throws unless the build has no oversized chunk, the entry chunk is app code
- * only and under its ceiling, and every vendor family is intact.
+ * Throws unless every app manifest declares the contract's shared
+ * dependencies exactly once as singletons at a single version, and no Remote
+ * declares remotes of its own.
+ */
+export function assertSharedSingletons(apps, sharedNames) {
+  const problems = []
+  const versionsByName = new Map()
+
+  for (const { app, manifest } of apps) {
+    const shared = manifest?.shared ?? []
+
+    for (const name of sharedNames) {
+      const matches = shared.filter((entry) => entry?.name === name)
+      if (matches.length === 0) {
+        problems.push(
+          `${app}: shared dependency "${name}" is not declared`
+        )
+      } else if (matches.length > 1) {
+        problems.push(
+          `${app}: shared dependency "${name}" is declared ${matches.length} times (duplicate instance)`
+        )
+      } else {
+        const [entry] = matches
+        if (!entry.singleton) {
+          problems.push(
+            `${app}: shared dependency "${name}" is not a singleton`
+          )
+        }
+        const versions = versionsByName.get(name) ?? new Map()
+        versions.set(app, entry.version)
+        versionsByName.set(name, versions)
+      }
+    }
+
+    // Plugin-materialized subpaths (`react/jsx-runtime`, `react-dom/client`)
+    // are not in the contract but must obey the same singleton rule.
+    for (const entry of shared) {
+      if (!entry?.singleton) {
+        problems.push(
+          `${app}: shared dependency "${entry?.name ?? "<unnamed>"}" is not a singleton`
+        )
+      }
+    }
+
+    if (app !== "host" && (manifest?.remotes ?? []).length > 0) {
+      problems.push(
+        `Remote "${app}" declares remotes; a Remote must not fetch another container`
+      )
+    }
+  }
+
+  for (const [name, versions] of versionsByName) {
+    if (new Set(versions.values()).size > 1) {
+      problems.push(
+        `shared dependency "${name}" has version skew across apps: ${[...versions]
+          .map(([app, version]) => `${app}=${version}`)
+          .join(", ")}`
+      )
+    }
+  }
+
+  assertNoProblems("Shared singleton assertion failed", problems)
+}
+
+/**
+ * Throws unless the build has no oversized chunk, no duplicated module, the
+ * entry chunk is app code only and under its ceiling.
  */
 export function assertChunkBoundaries({ manifest, report, sizes }) {
   const problems = []
@@ -284,7 +402,12 @@ export function assertChunkBoundaries({ manifest, report, sizes }) {
     }
   }
 
-  problems.push(...vendorFamilyProblems(report, sizes))
+  const duplicates = findDuplicateModules(report)
+  for (const duplicate of duplicates) {
+    problems.push(
+      `${duplicate.module} is duplicated across chunks (${duplicate.files.join(", ")})`
+    )
+  }
 
   assertNoProblems("Chunk boundary assertion failed", problems)
 }
@@ -408,11 +531,35 @@ async function buildMode(outDir, apiUrl) {
 function collect(outDir) {
   return {
     manifest: readManifest(outDir),
+    mfManifest: JSON.parse(
+      readFileSync(join(APP_DIR, outDir, "mf-manifest.json"), "utf8")
+    ),
     html: readHtml(outDir),
     scripts: scanScripts(outDir),
     report: readChunkReport(outDir),
     sizes: readChunkSizes(outDir),
   }
+}
+
+/** Builds from the remotes that `pnpm build` already emitted, if present. */
+function collectRemoteManifests() {
+  const apps = []
+  for (const remote of REMOTE_APPS) {
+    const path = join(REPO_ROOT, "apps", remote, "dist", "mf-manifest.json")
+    if (!existsSync(path)) {
+      if (process.env.CI) {
+        throw new Error(
+          `Missing ${path}; \`pnpm build\` must run before \`verify:real-build\` in CI so the Remote sharing contract is checked.`
+        )
+      }
+      process.stdout.write(
+        `\nSkipping ${remote} shared-singleton check: no ${path} (run \`pnpm build\` first).\n`
+      )
+      continue
+    }
+    apps.push({ app: remote, manifest: JSON.parse(readFileSync(path, "utf8")) })
+  }
+  return apps
 }
 
 export async function main() {
@@ -447,6 +594,12 @@ export async function main() {
     report: mock.report,
   })
 
+  const sharedNames = readContractSharedNames()
+  assertSharedSingletons(
+    [{ app: "host", manifest: mock.mfManifest }, ...collectRemoteManifests()],
+    sharedNames
+  )
+
   const mockMsw = findMswManifestEntries(mock.manifest)
   const entry = findEntryChunk(mock.manifest, mock.report)
   process.stdout.write(
@@ -454,7 +607,10 @@ export async function main() {
   )
   process.stdout.write(
     `Mock build: entry ${entry.file} is ${mock.sizes[entry.file]} B and app-only; ` +
-      `vendor chunks ${VENDOR_FAMILIES.join(", ")}; no chunk exceeds ${CHUNK_SIZE_LIMIT} B.\n`
+      `no chunk exceeds ${CHUNK_SIZE_LIMIT} B and no module is emitted twice.\n`
+  )
+  process.stdout.write(
+    `Shared contract: ${sharedNames.join(", ")} declared once as singletons across Host and built Remotes.\n`
   )
   process.stdout.write(
     "Real-backend build: no MSW chunk, no MSW runtime code, no MSW preload.\n"

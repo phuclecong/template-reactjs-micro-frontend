@@ -1,34 +1,36 @@
 {
   "*": {
-    "jsBytes": 300000,
-    "cssBytes": 16000
-  },
-  "/dashboard": {
-    "jsBytes": 377345,
-    "cssBytes": 16000
+    "jsBytes": 376588,
+    "cssBytes": 15464
   },
   "/login": {
-    "jsBytes": 298965,
-    "cssBytes": 16000
+    "jsBytes": 411238
   },
   "/register": {
-    "jsBytes": 298946,
-    "cssBytes": 16000
+    "jsBytes": 411197
   },
-  "/roles": {
-    "jsBytes": 440221,
-    "cssBytes": 16000
+  "/forgot-password": {
+    "jsBytes": 410703
   },
-  "/settings": {
-    "jsBytes": 299709,
-    "cssBytes": 16000
+  "/reset-password": {
+    "jsBytes": 410418
+  },
+  "/dashboard": {
+    "jsBytes": 377203
   },
   "/tasks": {
-    "jsBytes": 411893,
-    "cssBytes": 16000
+    "jsBytes": 377199
   },
   "/users": {
-    "jsBytes": 407132,
-    "cssBytes": 16000
+    "jsBytes": 377199
+  },
+  "/roles": {
+    "jsBytes": 377199
+  },
+  "/settings": {
+    "jsBytes": 376588
+  },
+  "/profile": {
+    "jsBytes": 411342
   }
 }

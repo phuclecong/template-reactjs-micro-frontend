@@ -10,7 +10,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc -b",
-    "test": "vitest run"
+    "test": "vitest run",
+    "perf": "pnpm run build && node ../host/scripts/perf/remote-budget.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.2",
