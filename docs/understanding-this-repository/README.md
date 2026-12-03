@@ -1,7 +1,6 @@
 # Understanding this repository
 
-A short onboarding course for a junior developer joining
-`template-reactjs-micro-frontend`. It takes you from "what am I looking at?" to
+A short onboarding course for joining `template-reactjs-micro-frontend`. It takes you from "what am I looking at?" to
 "here is how I make a safe change and get it through CI".
 
 Each lesson is self-contained, roughly 8–15 minutes, and links to the real
