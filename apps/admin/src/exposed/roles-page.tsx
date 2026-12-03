@@ -1,20 +1,19 @@
 import type { ComponentType } from "react"
 import type { RolesPageProps } from "@workspace/remote-contract"
 
-import "../styles/remote.css"
+// Registration and the stylesheet live in the expose graph (not only the
+// standalone entry) so the Host's i18next instance receives the roles slice
+// and the federation preload helper can associate the CSS with this expose and
+// await it before first paint.
+import "@/i18n"
+import "@/styles/remote.css"
+
+import { RolesView } from "@/pages/roles"
 
 /**
- * Contract stub. Ticket #10 replaces this with the real Roles page. It exists
- * so the admin Remote's federation manifest exposes exactly the modules the
- * contract declares.
+ * The admin Remote's `./RolesPage` expose. The Host owns the router, Refine,
+ * i18n, QueryClient, and shell; this module only renders the feature body.
  */
-const RolesPage: ComponentType<RolesPageProps> = () => (
-  <div className="flex flex-col gap-2 p-6 text-sm" data-testid="roles-page">
-    <h1 className="text-xl font-semibold">Roles</h1>
-    <p className="text-muted-foreground">
-      Roles page stub. Ticket #10 replaces it.
-    </p>
-  </div>
-)
+const RolesPage: ComponentType<RolesPageProps> = () => <RolesView />
 
 export default RolesPage

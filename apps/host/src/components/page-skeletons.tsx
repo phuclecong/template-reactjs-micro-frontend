@@ -4,8 +4,6 @@ import { TableSkeleton } from "@workspace/shared-lib/components/table-skeleton"
 import { DEFAULT_PAGE_SIZE } from "@workspace/shared-lib/hooks/table-defaults"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { ROLE_SKELETON_COLUMN_WIDTHS } from "@/pages/roles/utils/column-widths"
-
 /**
  * Page-shaped loading surfaces. They reserve the layout the real screen will
  * occupy and announce loading through a visually hidden `role="status"` region,
@@ -117,58 +115,27 @@ export function AppShellSkeleton() {
 const GENERIC_TABLE_COLUMN_WIDTHS = [240, 240, 160, 160, 140, 120]
 
 /**
- * Local (not yet extracted) route shapes for `TablePageSkeleton`. Users moved
- * to the admin Remote in #9; Roles remains Host-local until #10.
+ * Table page skeleton. It is the single generic fallback for every Remote
+ * route boundary: it uses `common.loading` and neutral widths, never a
+ * feature's column widths or loading copy. The Host keeps no copy of a Remote
+ * page's shape.
  */
-const TABLE_PAGE_DETAILS = {
-  roles: {
-    columnWidths: ROLE_SKELETON_COLUMN_WIDTHS,
-    loadingKey: "roles.loading",
-  },
-} as const
-
-/**
- * Table page skeleton. It is the generic fallback for every Remote route
- * boundary (no `kind`) and keeps the Roles shape for the Host-local route
- * still served from this app. The generic branch uses `common.loading` and
- * neutral widths, never a feature's column widths or loading copy.
- */
-export function TablePageSkeleton({
-  kind,
-}: {
-  kind?: keyof typeof TABLE_PAGE_DETAILS
-} = {}) {
+export function TablePageSkeleton() {
   const { t } = useTranslation()
-  const details = kind ? TABLE_PAGE_DETAILS[kind] : undefined
-  const isRoles = kind === "roles"
-  const hasTitleBar = kind === "roles"
-  const columnWidths = details?.columnWidths ?? GENERIC_TABLE_COLUMN_WIDTHS
-  const loadingLabel = t(details?.loadingKey ?? "common.loading")
 
   return (
     <TablePageLayout>
-      {hasTitleBar ? (
-        <div
-          className="flex flex-wrap items-center justify-between gap-2"
-          aria-hidden="true"
-        >
-          <Bar height={28} width={96} />
-          <Bar height={32} width={120} />
-        </div>
-      ) : null}
-      {isRoles ? null : (
-        <div className="flex flex-wrap items-center gap-2" aria-hidden="true">
-          <Skeleton className="h-8 w-72" />
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-8 w-48" />
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-2" aria-hidden="true">
+        <Skeleton className="h-8 w-72" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-8 w-48" />
+      </div>
       <TableSkeleton
-        columnWidths={columnWidths}
+        columnWidths={GENERIC_TABLE_COLUMN_WIDTHS}
         rowCount={DEFAULT_PAGE_SIZE}
-        label={loadingLabel}
+        label={t("common.loading")}
       />
     </TablePageLayout>
   )

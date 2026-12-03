@@ -55,9 +55,12 @@ export const routeLoaders = {
     import("admin/UsersPage").then((module) => ({
       default: module.default,
     })),
+  // Remote route: the specifier is a literal so the federation plugin can
+  // analyze it. `prefetchRoute` calls this same loader, so intent warms the
+  // admin Remote entry; nothing imports it at module evaluation.
   "/roles": () =>
-    import("@/routes/roles").then((module) => ({
-      default: module.RolesPage,
+    import("admin/RolesPage").then((module) => ({
+      default: module.default,
     })),
   "/settings": () =>
     import("@/routes/settings").then((module) => ({

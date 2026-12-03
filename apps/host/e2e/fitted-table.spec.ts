@@ -8,11 +8,14 @@ import {
   expectWindowLocked,
   login,
   seedRoles,
-  waitForTable,
+  waitForRemoteTable,
+  type RemoteApp,
 } from "./helpers"
 
 type Screen = {
   path: string
+  /** The Remote that serves the screen. */
+  remote: RemoteApp
   /** A non-table element that proves the page (not the previous route) loaded. */
   ready: (page: Page) => Locator
   /** The filter surface that must stay visible with the table. */
@@ -24,18 +27,21 @@ type Screen = {
 const SCREENS: Screen[] = [
   {
     path: "/roles",
+    remote: "admin",
     ready: (page) => page.getByRole("heading", { name: "Roles" }),
     filters: (page) => page.getByRole("group", { name: "Filters" }),
     header: "Title",
   },
   {
     path: "/tasks",
+    remote: "tasks",
     ready: (page) => page.getByRole("heading", { name: "Tasks" }),
     filters: (page) => page.getByRole("group", { name: "Task filters" }),
     header: "Title",
   },
   {
     path: "/users",
+    remote: "admin",
     // Narrow viewports collapse the filter controls, so the toggle is the
     // non-table surface that proves the screen mounted at every width.
     ready: (page) => page.getByRole("button", { name: "Filters", exact: true }),
@@ -135,8 +141,7 @@ test("list screens fit the frame and only the table body scrolls", async ({
 
   for (const screen of SCREENS) {
     await page.goto(screen.path)
-    await expect(screen.ready(page)).toBeVisible()
-    await waitForTable(page)
+    await waitForRemoteTable(page, screen.remote, screen.ready(page))
     await expect(page.locator(PAGE_FRAME)).toBeVisible()
 
     // The window and the content region do not scroll at the default size.
@@ -164,9 +169,20 @@ test("scrolling the body keeps the header and pagination in place", async ({
   // Enough Roles to make the body taller than its frame.
   await seedRoles(page, 52)
 
-  for (const path of ["/roles", "/tasks"]) {
-    await page.goto(path)
-    await waitForTable(page)
+  for (const screen of [
+    {
+      path: "/roles",
+      remote: "admin" as const,
+      ready: (page: Page) => page.getByRole("heading", { name: "Roles" }),
+    },
+    {
+      path: "/tasks",
+      remote: "tasks" as const,
+      ready: (page: Page) => page.getByRole("heading", { name: "Tasks" }),
+    },
+  ]) {
+    await page.goto(screen.path)
+    await waitForRemoteTable(page, screen.remote, screen.ready(page))
     await expectFrameFitted(page)
 
     const initial = await scrollGeometry(page)
@@ -221,7 +237,11 @@ test("page, page-size, filter, and sort changes return the body to the top", asy
   // Enough Roles to page and to overflow the body.
   await seedRoles(page, 52)
   await page.goto("/roles")
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "admin",
+    page.getByRole("heading", { name: "Roles", exact: true })
+  )
   await expectFrameFitted(page)
 
   async function expectResetAfter(change: () => Promise<void>) {
@@ -282,8 +302,7 @@ test("horizontal overflow stays inside the table at a narrow width", async ({
 
   for (const screen of SCREENS) {
     await page.goto(screen.path)
-    await expect(screen.ready(page)).toBeVisible()
-    await waitForTable(page)
+    await waitForRemoteTable(page, screen.remote, screen.ready(page))
 
     // The table really is wider than its frame at this viewport, so the
     // overflow is not absent - it is owned by the table.
@@ -335,21 +354,29 @@ test("narrow viewports start with the filter controls collapsed", async ({
   const screens = [
     {
       path: "/roles",
+      remote: "admin" as const,
+      ready: page.getByRole("heading", { name: "Roles" }),
       control: page.getByRole("textbox", { name: "Title", exact: true }),
     },
     {
       path: "/tasks",
+      remote: "tasks" as const,
+      ready: page.getByRole("heading", { name: "Tasks" }),
       control: page.getByRole("combobox", { name: "Status", exact: true }),
     },
     {
       path: "/users",
+      remote: "admin" as const,
+      // Narrow viewports collapse the filters, so the toggle is the non-table
+      // surface that proves the Users screen mounted.
+      ready: page.getByRole("button", { name: "Filters", exact: true }),
       control: page.getByRole("textbox", { name: "Search users" }),
     },
   ]
 
   for (const screen of screens) {
     await page.goto(screen.path)
-    await waitForTable(page)
+    await waitForRemoteTable(page, screen.remote, screen.ready)
 
     // Compact by default: the controls stay out of the way until requested.
     await expect(screen.control).toHaveCount(0)
@@ -367,7 +394,11 @@ test("a very short viewport falls back to content-region scrolling", async ({
   // Enough Roles that the frame cannot fit them at this height.
   await seedRoles(page, 52)
   await page.goto("/roles")
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "admin",
+    page.getByRole("heading", { name: "Roles", exact: true })
+  )
 
   const initial = await frameGeometry(page)
   expect(initial.regionScrollHeight).toBeGreaterThan(initial.regionClientHeight)
@@ -435,7 +466,11 @@ test("the loading skeleton fills the frame and clips extra rows", async ({
   expect(metrics.clientHeight).toBeGreaterThanOrEqual(240)
   expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight)
 
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "admin",
+    page.getByRole("heading", { name: "Roles", exact: true })
+  )
 })
 
 async function stubRolesList(
@@ -499,7 +534,11 @@ test("the empty state fills the fitted frame without pagination", async ({
 test("the no-match state fills the fitted frame", async ({ page }) => {
   await login(page, "admin@example.com", "adminpass")
   await page.goto("/tasks")
-  await waitForTable(page)
+  await waitForRemoteTable(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Tasks", exact: true })
+  )
 
   await page.getByRole("textbox", { name: "Search tasks" }).fill("no-such-task")
 
@@ -539,8 +578,7 @@ test("a Member gets the same fitted, body-scrolling tables", async ({
 
   for (const screen of SCREENS) {
     await page.goto(screen.path)
-    await expect(screen.ready(page)).toBeVisible()
-    await waitForTable(page)
+    await waitForRemoteTable(page, screen.remote, screen.ready(page))
 
     await expectWindowLocked(page)
     await expectFrameFitted(page)

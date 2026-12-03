@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 import {
   CONTENT_REGION,
@@ -6,35 +6,68 @@ import {
   TABLE_FOOTER,
   expectWindowLocked,
   login,
-  waitForTable,
+  waitForRemotePage,
+  waitForRemoteTable,
+  type RemoteApp,
 } from "./helpers"
+
+type RemoteScreen = {
+  remote: RemoteApp
+  marker: (page: Page) => Locator
+}
+
+/** The Remote-backed list screens and the marker that proves each mounted. */
+const REMOTE_SCREENS = {
+  "/roles": {
+    remote: "admin",
+    marker: (page: Page) =>
+      page.getByRole("heading", { name: "Roles", exact: true }),
+  },
+  "/tasks": {
+    remote: "tasks",
+    marker: (page: Page) =>
+      page.getByRole("heading", { name: "Tasks", exact: true }),
+  },
+  "/users": {
+    remote: "admin",
+    marker: (page: Page) =>
+      page.getByRole("textbox", { name: "Search users" }),
+  },
+} satisfies Record<string, RemoteScreen>
+
+const REMOTE_SCREEN_PATHS = Object.keys(
+  REMOTE_SCREENS
+) as Array<keyof typeof REMOTE_SCREENS>
 
 test("the browser window does not scroll on any authenticated route", async ({
   page,
 }) => {
   await login(page, "admin@example.com", "adminpass")
 
-  const routes = [
-    { path: "/dashboard", ready: "heading" as const, name: "Dashboard" },
-    { path: "/tasks", ready: "table" as const },
-    { path: "/users", ready: "table" as const },
-    { path: "/roles", ready: "table" as const },
-    { path: "/settings", ready: "heading" as const, name: "Settings" },
-  ]
+  await page.goto("/dashboard")
+  await waitForRemotePage(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Dashboard", exact: true })
+  )
+  await expect(page.locator(CONTENT_REGION)).toBeVisible()
+  await expectWindowLocked(page)
 
-  for (const route of routes) {
-    await page.goto(route.path)
-    if (route.ready === "table") {
-      await waitForTable(page)
-    } else {
-      await expect(
-        page.getByRole("heading", { name: route.name })
-      ).toBeVisible()
-    }
+  for (const path of REMOTE_SCREEN_PATHS) {
+    await page.goto(path)
+    const screen = REMOTE_SCREENS[path]
+    await waitForRemoteTable(page, screen.remote, screen.marker(page))
 
     await expect(page.locator(CONTENT_REGION)).toBeVisible()
     await expectWindowLocked(page)
   }
+
+  await page.goto("/settings")
+  await expect(
+    page.getByRole("heading", { name: "Settings", exact: true })
+  ).toBeVisible()
+  await expect(page.locator(CONTENT_REGION)).toBeVisible()
+  await expectWindowLocked(page)
 })
 
 test("short-viewport Profile content scrolls inside the content region", async ({
@@ -77,9 +110,10 @@ test("list screens render through the shared viewport-fitted page frame", async 
 }) => {
   await login(page, "admin@example.com", "adminpass")
 
-  for (const path of ["/roles", "/tasks", "/users"]) {
+  for (const path of REMOTE_SCREEN_PATHS) {
     await page.goto(path)
-    await waitForTable(page)
+    const screen = REMOTE_SCREENS[path]
+    await waitForRemoteTable(page, screen.remote, screen.marker(page))
 
     const frame = page.locator(PAGE_FRAME)
     await expect(frame).toBeVisible()
@@ -134,9 +168,10 @@ test("short-viewport list screens grow the frame and scroll the content region",
   await page.setViewportSize({ width: 1280, height: 420 })
   await login(page, "admin@example.com", "adminpass")
 
-  for (const path of ["/roles", "/tasks", "/users"]) {
+  for (const path of REMOTE_SCREEN_PATHS) {
     await page.goto(path)
-    await waitForTable(page)
+    const screen = REMOTE_SCREENS[path]
+    await waitForRemoteTable(page, screen.remote, screen.marker(page))
 
     const geometry = await page.evaluate(
       ({ regionSelector, frameSelector }) => {

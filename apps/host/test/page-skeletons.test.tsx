@@ -76,8 +76,8 @@ describe("page skeletons", () => {
     ).not.toBeNull()
   })
 
-  it("renders the table skeleton inside the shared viewport-fitted page frame", () => {
-    const { container } = renderWithI18n(<TablePageSkeleton kind="roles" />)
+  it("renders the generic table skeleton inside the shared viewport-fitted page frame", () => {
+    const { container } = renderWithI18n(<TablePageSkeleton />)
 
     const frame = container.querySelector<HTMLElement>(
       '[data-slot="table-page-layout"]'

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { expectLogicalRowCount, login, tableRows, waitForTable } from "./helpers"
+import { expectLogicalRowCount, login, tableRows, waitForRemoteTable } from "./helpers"
 
 // The URL stores picked calendar days, the API request converts them to local
 // start/end-of-day instants, and the seed timestamps are UTC. Pin the browser
@@ -84,7 +84,7 @@ async function expectSorter(page: Page, field: string, order: string) {
 async function openRoles(page: Page) {
   await page.getByRole("link", { name: "Roles" }).click()
   await expect(page).toHaveURL(/\/roles/)
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
 }
 
 function titleFilter(page: Page) {
@@ -241,7 +241,7 @@ test("filters by an inclusive created-date range stored as local days", async ({
 
   // Both bounds survive a reload from the URL, not just the first one.
   await page.reload()
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
   await expectFilter(page, "createdAt", "gte", "2026-01-05")
   await expectFilter(page, "createdAt", "lte", "2026-01-06")
   await expectLogicalRowCount(page, 2)
@@ -338,7 +338,7 @@ test("restores filters and sort from the URL after reload", async ({
   await expect(tableRows(page).nth(0)).toContainText("Designer")
 
   await page.reload()
-  await waitForTable(page)
+  await waitForRemoteTable(page, "admin", page.getByRole("heading", { name: "Roles", exact: true }))
 
   await expectSorter(page, "title", "asc")
   await expectFilter(page, "title", "contains", "er")

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { login } from "./helpers"
+import { login, waitForRemotePage } from "./helpers"
 
 const TASKS_REMOTE_ORIGIN = /localhost:5174\//
 const TASKS_REMOTE_ENTRY = /localhost:5174\/remoteEntry\.js/
@@ -20,7 +20,11 @@ test("direct load and refresh of /dashboard renders the Remote page in the shell
 
   await page.goto("/dashboard")
 
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
+  await waitForRemotePage(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Dashboard", exact: true })
+  )
   await expect(page.getByTestId("dashboard-kpi-total")).toBeVisible()
   await expect(
     page.getByRole("navigation", { name: "breadcrumb" })
@@ -31,7 +35,11 @@ test("direct load and refresh of /dashboard renders the Remote page in the shell
 
   await page.reload()
 
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
+  await waitForRemotePage(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Dashboard", exact: true })
+  )
   await expect(page.getByTestId("dashboard-kpi-total")).toBeVisible()
   await expect(
     page.getByRole("navigation", { name: "breadcrumb" })
@@ -82,9 +90,11 @@ test("locale switching translates the Remote Dashboard text", async ({
     .locator('[data-sidebar="menu-button"]', { hasText: "Bảng điều khiển" })
     .click()
 
-  await expect(
-    page.getByRole("heading", { name: "Bảng điều khiển" })
-  ).toBeVisible()
+  await waitForRemotePage(
+    page,
+    "tasks",
+    page.getByRole("heading", { name: "Bảng điều khiển", exact: true })
+  )
   await expect(page.getByText("Tổng số công việc")).toBeVisible()
   await expect(page.getByRole("status")).toHaveText("Trực tiếp")
 })

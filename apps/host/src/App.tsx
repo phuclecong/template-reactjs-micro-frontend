@@ -129,7 +129,7 @@ export function App() {
                   element={
                     <LazyRoute
                       path="/roles"
-                      fallback={<TablePageSkeleton kind="roles" />}
+                      fallback={<TablePageSkeleton />}
                     />
                   }
                 />
